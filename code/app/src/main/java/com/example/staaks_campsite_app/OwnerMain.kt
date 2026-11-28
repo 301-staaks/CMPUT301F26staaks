@@ -92,7 +92,7 @@ import com.google.firebase.firestore.firestore
 
 val ownerTabs = listOf(
     Tab("owner_main", "Main", Icons.Default.Home),
-    Tab("owner_reservations_active", "Reservations", Icons.Default.CalendarMonth),
+    Tab("owner_reservations", "Reservations", Icons.Default.CalendarMonth),
     Tab("owner_notifications", "Notifications", Icons.Default.Notifications),
     Tab("owner_messages", "Messages", Icons.Default.Textsms),
     Tab("owner_lotteries", "Lotteries", Icons.Default.ConfirmationNumber)
@@ -198,7 +198,8 @@ fun OwnerMain(
                             isExpanded = expandedCampsite == index,
                             onPreviewCampsite = { navController.navigate("owner_campsite_preview/${campsite.id}") },
                             onEditCampsite = { onEditCampsite(campsite) },
-                            onAddToLottery = { /* TODO : Add campsite to existing lottery */ },
+                            onAddToLottery = { /* TODO: Add campsite to existing lottery */ },
+
                         )
                     }
 //                    OwnerCampsiteCardActions(
@@ -235,7 +236,15 @@ fun OwnerCampsiteCardActions(
     ) {
         GenericButton(text="Preview",onClick = { onPreviewCampsite(campsite) })
         GenericButton(text="Edit",onClick = { onEditCampsite(campsite) })
-        GenericButton(text="Delete",onClick = { onAddToLottery(campsite) })
+        Button(
+            onClick = { onAddToLottery(campsite) },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Red,
+                contentColor = Color.White
+            )
+        ) {
+            Text("Delete")
+        }
     }
 }
 
@@ -394,9 +403,9 @@ fun OwnerCampsiteCard(
                 onEditCampsite = onEditCampsite,
                 onAddToLottery = onAddToLottery
             )
+            // shows the qr controls for this campsite
+            CampsiteQrSection(campsiteId = campsite.id)
         }
-        // shows the qr controls for this campsite
-        CampsiteQrSection(campsiteId = campsite.id)
     }
 }
 

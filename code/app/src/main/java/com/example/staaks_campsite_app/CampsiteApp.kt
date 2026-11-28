@@ -91,6 +91,13 @@ fun CampsiteApp() {
                 entrantId = currentUserId
             )
         }
+        composable("entree_review_new") { backStackEntry ->
+            val id = backStackEntry.arguments?.getString("campsiteId")
+            EntreeReviewNew(
+                navController = navController,
+                campsiteId = id ?: "",
+            )
+        }
         composable("profile_screen") { ProfileScreen(navController) }
         composable("policy_guidelines_screen") { PolicyGuidelinesPage(navController) }
         composable("entree_res_screen") { EntreeResScreen(navController, lotteryRepository, campsiteRepository) }
@@ -142,7 +149,9 @@ fun CampsiteApp() {
             OwnerMain(
                 navController = navController,
                 campsites = campsiteRepository.getCampsitesByOwner(currentUserId),
-                onEditCampsite = { navController.navigate("owner_campsite_edit/${it.id}") }
+                onEditCampsite = {
+                    navController.navigate("owner_campsite_edit/${it.id}")
+                }
             )
         }
         composable("owner_campsite_new") {
@@ -161,9 +170,10 @@ fun CampsiteApp() {
                 existing = campsiteRepository.campsites.find { it.id == id },
             ) { campsiteRepository.addOrUpdateCampsite(it) }
         }
-        composable("owner_reservations_active") { OwnerReservationsActive(navController) }
-        composable("owner_reservations_past") { OwnerReservationsPast(navController) }
-        composable("owner_reservations_cancelled") { OwnerReservationsCancelled(navController) }
+        composable("owner_reservations") { OwnerReservationsScreen(navController) }
+        composable("owner_reservations_active") { OwnerReservationsScreen(navController) }
+        composable("owner_reservations_past") { OwnerReservationsScreen(navController) }
+        composable("owner_reservations_cancelled") { OwnerReservationsScreen(navController) }
         // prepares and displays the owner's active lotteries
         composable("owner_lotteries") {
             val today = todayString()
@@ -327,7 +337,7 @@ fun CampsiteApp() {
         ) { entry ->
             val campsiteId = entry.arguments?.getString("campsiteId") ?: ""
 
-            OwnerCampsitePreview(navController, campsiteId)
+            OwnerCampsitePreview(navController, campsiteId, lotteryRepository, currentUserId)
         }
 
         composable<owner_campsite> { backStackEntry ->

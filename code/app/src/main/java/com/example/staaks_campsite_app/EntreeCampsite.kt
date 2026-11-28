@@ -1,6 +1,8 @@
 package com.example.staaks_campsite_app.Entree
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -313,6 +315,7 @@ fun EntreeCampsite(
                 )
             }
 
+        Spacer(modifier = Modifier.height(16.dp))
 
             Row(
                 modifier = Modifier

@@ -199,7 +199,7 @@ fun OwnerMain(
                             onPreviewCampsite = { navController.navigate("owner_campsite_preview/${campsite.id}") },
                             onEditCampsite = { onEditCampsite(campsite) },
                             onAddToLottery = { /* TODO: Add campsite to existing lottery */ },
-
+                            onCalendar = { navController.navigate("owner_campsite_calendar/${campsite.id}") },
                         )
                     }
 //                    OwnerCampsiteCardActions(
@@ -225,7 +225,8 @@ fun OwnerCampsiteCardActions(
     campsite: Campsite,
     onPreviewCampsite: (Campsite) -> Unit,
     onEditCampsite: (Campsite) -> Unit,
-    onAddToLottery: (Campsite) -> Unit
+    onAddToLottery: (Campsite) -> Unit,
+    onCalendar: (Campsite) -> Unit = {}
 ) {
     Row(
         modifier = Modifier
@@ -236,6 +237,7 @@ fun OwnerCampsiteCardActions(
     ) {
         GenericButton(text="Preview",onClick = { onPreviewCampsite(campsite) })
         GenericButton(text="Edit",onClick = { onEditCampsite(campsite) })
+        GenericButton(text="Calendar",onClick = { onCalendar(campsite) })
         Button(
             onClick = { onAddToLottery(campsite) },
             colors = ButtonDefaults.buttonColors(
@@ -269,7 +271,8 @@ fun OwnerCampsiteCard(
     isExpanded: Boolean = false,
     onPreviewCampsite: (Campsite) -> Unit,
     onEditCampsite: (Campsite) -> Unit,
-    onAddToLottery: (Campsite) -> Unit
+    onAddToLottery: (Campsite) -> Unit,
+    onCalendar: (Campsite) -> Unit = {}
 ) {
     Card(
         modifier = modifier,
@@ -401,7 +404,8 @@ fun OwnerCampsiteCard(
                 campsite = campsite,
                 onPreviewCampsite = onPreviewCampsite,
                 onEditCampsite = onEditCampsite,
-                onAddToLottery = onAddToLottery
+                onAddToLottery = onAddToLottery,
+                onCalendar = onCalendar
             )
         }
         // shows the qr controls for this campsite

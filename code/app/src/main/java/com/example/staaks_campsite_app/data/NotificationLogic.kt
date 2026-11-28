@@ -27,6 +27,19 @@ fun notSelectedMessage(campsiteName: String): String =
 fun confirmationMessage(campsiteName: String, startDate: String, endDate: String): String =
     "Your reservation at $campsiteName from $startDate to $endDate is confirmed."
 
+const val REJECTION_TITLE = "Reservation rejected"
+
+/** the text of a rejection notification, with the reason if the owner gave one (US 02.08.01) */
+fun rejectionMessage(
+    campsiteName: String,
+    startDate: String,
+    endDate: String,
+    reason: String
+): String {
+    val base = "Your reservation at $campsiteName from $startDate to $endDate was rejected by the owner."
+    return if (reason.isBlank()) base else "$base Reason: ${reason.trim()}"
+}
+
 /** the owner's title, or "Message from <campsite>" if they left it blank (US 02.10.01) */
 fun ownerTitle(title: String, campsiteName: String): String =
     title.trim().ifBlank { "Message from $campsiteName" }

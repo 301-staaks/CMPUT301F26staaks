@@ -28,6 +28,7 @@ data class Campsite(
     var price: Double = 0.0,
     var images: MutableList<String> = mutableListOf(),
     var description: String = "",
+    var rules: String = "",
     var rating: Double = 0.0,
     var ratingCount: Int = 0,
     var booked: MutableList<String> = mutableListOf()

@@ -4,9 +4,15 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.mutableStateListOf
 import com.example.staaks_campsite_app.data.model.Reservation
+import com.google.android.gms.tasks.Task
+import com.google.android.gms.tasks.Tasks
 import com.google.firebase.Firebase
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.firestore
+import java.text.SimpleDateFormat
 import java.time.LocalDate
+import java.util.Calendar
+import java.util.Locale
 
 /**
  * saves reservations in firestore
@@ -121,6 +127,74 @@ class ReservationRepository {
     ) {
         reservationsRef.document(reservationId)
             .update("status", status)
+    }
+
+    /**
+     * cancels a reservation and frees its dates in one batch (US 01.07.01, US 02.08.01)
+     *
+     * the status change and the campsite's booked dates are saved together, so a
+     * failure leaves both unchanged
+     *
+     * @param reservation the reservation to cancel
+     * @return a task that fails if the cancellation could not be saved
+     */
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun cancelReservation(reservation: Reservation): Task<Void> {
+        if (reservation.reservationId.isBlank()) {
+            return Tasks.forException(IllegalArgumentException("The reservation has no id."))
+        }
+
+        val nights = nightsOf(reservation)
+
+        val batch = db.batch()
+        batch.update(
+            reservationsRef.document(reservation.reservationId),
+            mapOf("status" to "Cancelled", "cancelledAt" to System.currentTimeMillis())
+        )
+        if (reservation.campsiteId.isNotBlank() && nights.isNotEmpty()) {
+            batch.update(
+                db.collection("campsites").document(reservation.campsiteId),
+                "booked", FieldValue.arrayRemove(*nights.toTypedArray())
+            )
+        }
+        return batch.commit()
+    }
+
+    /** every night (YYYY-MM-DD) from the start date to the end date, both included */
+    private fun nightsOf(reservation: Reservation): List<String> {
+        val format = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val first = runCatching { format.parse(reservation.startDate) }.getOrNull() ?: return emptyList()
+        val last = runCatching { format.parse(reservation.endDate) }.getOrNull() ?: return emptyList()
+        val calendar = Calendar.getInstance().apply { time = first }
+        val nights = mutableListOf<String>()
+        while (!calendar.time.after(last)) {
+            nights.add(format.format(calendar.time))
+            calendar.add(Calendar.DAY_OF_MONTH, 1)
+        }
+        return nights
+    }
+
+    /**
+     * saves a new reservation and marks its dates as booked in one batch (US 01.04.02)
+     *
+     * @param reservation the reservation to save; gets an id if it has none
+     * @return a task that fails if the reservation could not be saved
+     */
+    fun createReservation(reservation: Reservation): Task<Void> {
+        if (reservation.reservationId.isBlank()) {
+            reservation.reservationId = reservationsRef.document().id
+        }
+        val nights = nightsOf(reservation)
+
+        val batch = db.batch()
+        batch.set(reservationsRef.document(reservation.reservationId), reservation)
+        if (reservation.campsiteId.isNotBlank() && nights.isNotEmpty()) {
+            batch.update(
+                db.collection("campsites").document(reservation.campsiteId),
+                "booked", FieldValue.arrayUnion(*nights.toTypedArray())
+            )
+        }
+        return batch.commit()
     }
 
     /**

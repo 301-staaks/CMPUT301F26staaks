@@ -1,6 +1,8 @@
 package com.example.staaks_campsite_app
 
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +47,7 @@ import com.google.firebase.firestore.firestore
  *
  * @param navController controls navigation between screens
  */
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun EntreeResScreen(navController: NavController) {
     val context = LocalContext.current
@@ -116,6 +119,10 @@ fun EntreeResScreen(navController: NavController) {
         topBar = { UiTopRow(navController = navController, title = "Reservations", homeRoute = "entree_main") },
         bottomBar = { UiBottomRow(navController = navController, tabs = entrantTabs) }
     ) { innerPadding ->
+        Column(modifier = Modifier.padding(innerPadding)) {
+            ReservationScreen(navController)
+        }
+        /*
         Column(modifier = Modifier.padding(innerPadding)) {
             Row(
                 modifier = Modifier
@@ -238,5 +245,7 @@ fun EntreeResScreen(navController: NavController) {
                 }
             }
         }
+
+         */
     }
 }

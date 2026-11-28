@@ -56,6 +56,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import android.os.Build
+import androidx.annotation.RequiresApi
+import com.example.staaks_campsite_app.data.model.UserType
 import com.example.staaks_campsite_app.Entree.EntreeCampsite
 import com.example.staaks_campsite_app.data.CampsiteRepository
 import com.example.staaks_campsite_app.data.LotteryRepository
@@ -77,140 +80,34 @@ val entrantTabs = listOf(
  *
  * @param navController app navigation controller
  */
+@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EntrantMain(
     navController: NavController,
     lotteryRepository: LotteryRepository,
     currentUserId: String,
-    selectedTab: String = "Home",
 ) {
-
-    // Selected inner screen (home, profile, reservations, inbox, messages, scan )
-    var selectedTab by remember { mutableStateOf(selectedTab) }
-
-    // Sample list of campsites
     val campsites = remember { CampsiteRepository() }
     DisposableEffect(campsites) {
         onDispose {
             campsites.close()
         }
     }
-    var selectedCampsite by remember { mutableStateOf<Campsite?>(null) }
-
 
     Scaffold(
-        topBar = { UiTopRow(navController, selectedTab, "entree_main")},
-        bottomBar = {UiBottomRow(navController, entrantTabs )}
-            /*
-            NavigationBar(containerColor = Color(0xFF1B5E20)) {
-                NavigationBarItem(
-                    selected = selectedTab == "Reservations",
-                    onClick = {
-                        // opens the reservations screen, where entrants can view cancelled bookings in history
-                        navController.navigate("entree_res_screen")
-                    },
-                    icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Reservations") },
-                    label = { Text("Reservations")},
-                    colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = Color(0xFF63B267),
-                        selectedIconColor = Color.White,
-                        selectedTextColor = Color.White,
-                        unselectedIconColor = Color.White.copy(alpha = 0.8f),
-                        unselectedTextColor = Color.White.copy(alpha = 0.8f),
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == "Inbox",
-                    onClick = { selectedTab = "Inbox" },
-                    icon = { Icon(Icons.Default.Search, contentDescription = "Inbox") },
-                    label = { Text("Inbox") },
-                    colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = Color(0xFF63B267),
-                        selectedIconColor = Color.White,
-                        selectedTextColor = Color.White,
-                        unselectedIconColor = Color.White.copy(alpha = 0.8f),
-                        unselectedTextColor = Color.White.copy(alpha = 0.8f),
-                    )
-
-                )
-                NavigationBarItem(
-                    selected = selectedTab == "Messages",
-                    onClick = { selectedTab = "Messages" },
-                    icon = { Icon(Icons.Default.Textsms, contentDescription = "Message") },
-                    label = { Text("Message") },
-                    colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = Color(0xFF63B267),
-                        selectedIconColor = Color.White,
-                        selectedTextColor = Color.White,
-                        unselectedIconColor = Color.White.copy(alpha = 0.8f),
-                        unselectedTextColor = Color.White.copy(alpha = 0.8f),
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == "Scan",
-
-                    // opens the actual qr scanner
-                    onClick = {
-                        navController.navigate("qr_scanner_screen") {
-                            launchSingleTop = true
-                        }
-                    },
-                    icon = { Icon(Icons.Default.QrCode, contentDescription = "Scan") },
-                    label = { Text("Scan") },
-                    colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = Color(0xFF63B267),
-                        selectedIconColor = Color.White,
-                        selectedTextColor = Color.White,
-                        unselectedIconColor = Color.White.copy(alpha = 0.8f),
-                        unselectedTextColor = Color.White.copy(alpha = 0.8f),
-                    )
-                )
-            }
-        }
-
-                 */
+        topBar = { UiTopRow(navController = navController, title = "Home", homeRoute = "entree_main") },
+        bottomBar = { UiBottomRow(navController = navController, tabs = entrantTabs) }
     ) { innerPadding ->
-        // =======================================================
-        // 3. INNER SCREEN CONTENT
-        // =======================================================
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding) // Fits exactly between Top & Bottom menus
+                .padding(innerPadding)
         ) {
-            when (selectedTab) {
-                "Home" -> Home(
-                    navController = navController,
-                    campsites = campsites,
-                    onCampsiteChange = { selectedCampsite = it },
-                    onSelectedTabChange = { selectedTab = it }
-                )
-
-                "Profile" -> Profile(navController)
-                "Reservations" -> ReservationScreenContent()
-                "Inbox" -> InboxContent()
-                "Messages" -> MessageScreenContent()
-                "Scan" -> QRCodeScreenContent()
-
-                "Campsite Details" -> {
-                    val currentCampsite = selectedCampsite
-
-                    if (currentCampsite != null) {
-                        CampsiteDetailsScreenContent(
-                            navController,
-                            campsiteId = currentCampsite.id,
-                            lotteryRepository = lotteryRepository,
-                            entrantId = currentUserId,
-                            onSelectedTabChange = { selectedTab = it }
-                        )
-                    } else {
-                        LaunchedEffect(Unit) {
-                            selectedTab = "Home"
-                        }
-                    }
-                }
-            }
+            Home(
+                navController = navController,
+                campsites = campsites
+            )
         }
     }
 }
@@ -259,7 +156,7 @@ fun Home(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "No campsites.",
+                    text = "No campsites found",
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
@@ -556,9 +453,10 @@ fun Profile(navController: NavController) {
     // TODO:    navController.navigate("profile")
     NotFoundScreen()
 }
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun ReservationScreenContent() {
-    NotFoundScreen()
+fun ReservationScreenContent(navController: NavController) {
+    ReservationScreen(navController = navController, userType = UserType.ENTRANT)
 }
 /**
  * the entrant's Inbox tab

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
 import com.example.staaks_campsite_app.data.getDeviceId
+import com.example.staaks_campsite_app.data.model.NotificationType
 
 
 /**
@@ -48,7 +49,14 @@ fun EntreeInboxScreen(navController: NavController) {
         bottomBar = {UiBottomRow(navController = navController, tabs = entrantTabs)}
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
-            NotificationInbox(entrantId = entrantId)
+            NotificationInbox(
+                entrantId = entrantId,
+                onOpenNotification = { n ->
+                    if (n.type == NotificationType.WIN) {
+                        navController.navigate("lottery_win/${n.lotteryId}")
+                    }
+                }
+            )
         }
     }
 }

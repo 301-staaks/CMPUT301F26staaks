@@ -71,6 +71,7 @@ import com.example.staaks_campsite_app.session.SessionManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 
@@ -87,6 +88,7 @@ class ConversationViewModel(
     private val conversationId: String = checkNotNull(savedStateHandle["conversationId"])
 
     val messages: Flow<List<Message>> = repo.getMessages(conversationId)
+        .map { list -> list.sortedWith(compareBy(nullsLast()) { it.sentDate }) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun getUser(userId: String): User? {
@@ -182,11 +184,13 @@ fun OwnerConversation(
                     )
                 }
 
-                Column(modifier = Modifier.align(Alignment.Center)) {
+                Column(modifier = Modifier.align(Alignment.Center).padding(4.dp)) {
                     UserProfileImagePreview(size = 70.dp, imageId = "")
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = viewModel.getUser(otherUserId ?: "")?.name ?: "",
                         fontWeight = FontWeight.Bold,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
                     )
                 }
 

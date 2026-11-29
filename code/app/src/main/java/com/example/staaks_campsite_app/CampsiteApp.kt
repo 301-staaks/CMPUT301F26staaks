@@ -104,7 +104,7 @@ fun CampsiteApp() {
         composable("entree_inbox_screen") { EntreeInboxScreen(navController) }
         composable("entrant_messages_screen") { OwnerMessages(navController) }
         composable("qr_scanner_screen") { QRScannerScreen(navController) }
-        composable("entrant_conversation/{conversationId}") { EntrantConversation(navController) }
+        composable("entrant_conversation/{conversationId}") { OwnerConversation(navController) }
 //        composable<entree_campsite> { backStackEntry ->
 //            val campsite = backStackEntry.toRoute<entree_campsite>()
 //            EntreeCampsite(navController, campsiteID = campsite.campsiteID)
@@ -325,7 +325,7 @@ fun CampsiteApp() {
             )
         }
         composable("owner_messages") { OwnerMessages(navController) }
-        composable("owner_conversation") { OwnerConversation(navController) }
+        composable("owner_conversation/{conversationId}") { OwnerConversation(navController) }
         composable("owner_notifications") { OwnerNotifications(navController) }
         composable(
             route = "owner_campsite_preview/{campsiteId}",

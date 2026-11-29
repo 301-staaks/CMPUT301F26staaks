@@ -37,10 +37,15 @@ import com.example.staaks_campsite_app.data.getDeviceId
 import com.example.staaks_campsite_app.data.model.Reservation
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.example.staaks_campsite_app.data.CampsiteRepository
+import com.example.staaks_campsite_app.data.ConversationRepository
 import com.example.staaks_campsite_app.data.LotteryRepository
 import com.example.staaks_campsite_app.data.Repositories
 import com.example.staaks_campsite_app.data.entrantLotteryStatus
+import com.example.staaks_campsite_app.data.model.UserType
+import com.example.staaks_campsite_app.session.SessionManager
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 
@@ -63,6 +68,8 @@ fun EntreeResScreen(
 ) {
     val context = LocalContext.current
     val entrantId = getDeviceId(context)
+    val session by SessionManager.state.collectAsState()
+    val userType = session?.type ?: UserType.ENTRANT
 
     var selectedTab by remember { mutableStateOf("Reservations") }
 
@@ -84,6 +91,16 @@ fun EntreeResScreen(
 
     var historyError by remember {
         mutableStateOf("")
+    }
+
+    val onMessage: (reservation: Reservation) -> Unit = { reservation ->
+        if (userType == UserType.ENTRANT) {
+            val campsite = campsiteRepository?.getCampsiteById(reservation.campsiteId)
+            val ownerId = campsite?.ownerId ?: ""
+            ConversationRepository().createConversation(entrantId, ownerId) { id ->
+                navController.navigate("entrant_conversation/$id")
+            }
+        }
     }
 
     DisposableEffect(entrantId) {
@@ -197,9 +214,18 @@ fun EntreeResScreen(
                         ) {
                             Text(reservation.campsiteName.ifBlank { "Campsite" }, fontSize = 20.sp)
                             Text("${reservation.startDate} to ${reservation.endDate}")
-                            Button(onClick = { cancelError = ""; toCancel = reservation }) {
-                                Text("Cancel Reservation")
+                            Row (modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Button(onClick = {onMessage(reservation)}) {
+                                    Text("Message")
+                                }
+                                Button(
+                                    onClick = { cancelError = ""; toCancel = reservation },
+                                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color.Red)
+                                ) {
+                                    Text("Cancel Reservation")
+                                }
                             }
+
                         }
                     }
                 }

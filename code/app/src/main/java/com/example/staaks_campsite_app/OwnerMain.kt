@@ -91,7 +91,7 @@ import com.google.firebase.firestore.firestore
 
 
 val ownerTabs = listOf(
-    Tab("owner_main", "Main", Icons.Default.Home),
+    Tab("owner_main", "Campsites", Icons.Default.Forest),
     Tab("owner_reservations", "Reservations", Icons.Default.CalendarMonth),
     Tab("owner_notifications", "Notifications", Icons.Default.Notifications),
     Tab("owner_messages", "Messages", Icons.Default.Textsms),

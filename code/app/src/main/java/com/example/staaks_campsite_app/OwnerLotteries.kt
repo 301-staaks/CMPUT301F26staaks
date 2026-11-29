@@ -246,28 +246,29 @@ fun OwnerLotteries(
                         }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            val actionColors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF009E60),
-                                contentColor = Color.White
-                            )
+val actionColors = ButtonDefaults.buttonColors(
+    containerColor = Color(0xFF009E60),
+    contentColor = Color.White
+)
 
-                            Button(
-                                onClick = {
-                                    navController.navigate("owner_lottery_edit/${lottery.id}")
-                                },
-                                colors = actionColors
-                            ) {
-                                Text("Edit")
-                            }
+Button(
+    onClick = {
+        navController.navigate("owner_lottery_edit/${lottery.id}")
+    },
+    colors = actionColors
+) {
+    Text("Edit")
+}
 
-                            Button(
-                                onClick = {
-                                    navController.navigate("owner_lottery_notification")
-                                },
-                                colors = actionColors
-                            ) {
-                                Text("New Notification")
-                            }
+Button(
+    onClick = {
+        // opens the notification form with this lottery picked (US 02.10.01)
+        navController.navigate("owner_lottery_notification?lotteryId=${lottery.id}")
+    },
+    colors = actionColors
+) {
+    Text("New Notification")
+}
                         }
                     }
                 }

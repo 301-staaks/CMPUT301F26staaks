@@ -55,6 +55,7 @@ fun CampsiteApp() {
             AdminMain(
                 navController = navController,
                 campsites = campsiteRepository.campsites,
+                campsiteRepository = campsiteRepository,
                 isLoading = campsiteRepository.isLoading,
                 loadError = campsiteRepository.loadError
             )
@@ -63,8 +64,7 @@ fun CampsiteApp() {
             EntrantMain(
                 navController = navController,
                 lotteryRepository = lotteryRepository,
-                currentUserId = currentUserId,
-                selectedTab = "Home"
+                currentUserId = currentUserId
             )
         }
 
@@ -104,6 +104,14 @@ fun CampsiteApp() {
         composable("entree_inbox_screen") { EntreeInboxScreen(navController) }
         composable("entrant_messages_screen") { OwnerMessages(navController) }
         composable("qr_scanner_screen") { QRScannerScreen(navController) }
+        composable("lottery_win/{lotteryId}") { entry ->
+            LotteryWinScreen(
+                navController = navController,
+                lotteryId = entry.arguments?.getString("lotteryId") ?: "",
+                lotteryRepository = lotteryRepository,
+                campsiteRepository = campsiteRepository
+            )
+        }
         composable("entrant_conversation/{conversationId}") { EntrantConversation(navController) }
 //        composable<entree_campsite> { backStackEntry ->
 //            val campsite = backStackEntry.toRoute<entree_campsite>()
@@ -169,6 +177,13 @@ fun CampsiteApp() {
                 ownerId = currentUserId,
                 existing = campsiteRepository.campsites.find { it.id == id },
             ) { campsiteRepository.addOrUpdateCampsite(it) }
+        }
+        composable("owner_campsite_calendar/{campsiteId}") { backStackEntry ->
+            OwnerCampsiteCalendar(
+                navController = navController,
+                campsiteId = backStackEntry.arguments?.getString("campsiteId") ?: "",
+                campsiteRepository = campsiteRepository
+            )
         }
         composable("owner_reservations") { OwnerReservationsScreen(navController) }
         composable("owner_reservations_active") { OwnerReservationsScreen(navController) }

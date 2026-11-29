@@ -94,6 +94,17 @@ class CampsiteRepository(
                     }
                 }
 
+                val booked = mutableListOf<String>()
+                val savedBooked = document.get("booked")
+
+                if (savedBooked is List<*>) {
+                    for (night in savedBooked) {
+                        if (night is String) {
+                            booked.add(night)
+                        }
+                    }
+                }
+
                 val campsite = Campsite(
                     id = document.id,
                     ownerId = ownerId,
@@ -106,7 +117,10 @@ class CampsiteRepository(
                     price = document.getDouble("price") ?: 0.0,
                     images = images,
                     description = document.getString("description") ?: "",
-                    rating = document.getDouble("rating") ?: 0.0
+                    rules = document.getString("rules") ?: "",
+                    rating = document.getDouble("rating") ?: 0.0,
+                    ratingCount = document.getLong("ratingCount")?.toInt() ?: 0,
+                    booked = booked
                 )
 
                 _campsites.add(campsite)
@@ -456,7 +470,7 @@ class CampsiteRepository(
                     campsite.capacity >= capacity
 
             val matchesDates = date.isEmpty() ||
-                    campsite.date.containsAll(date)
+                    (campsite.date.containsAll(date) && date.none { it in campsite.booked })
 
             matchesKeyword && matchesLocation && matchesGuests && matchesDates
         }

@@ -255,6 +255,32 @@ class NotificationRepository {
         reservationId = reservationId
     )
 
+        /**
+     * tells an entrant the owner rejected their reservation (US 02.08.01)
+     *
+     * @param reason why the owner rejected it, or blank if none was given
+     */
+    fun sendReservationRejected(
+        entrantId: String,
+        campsiteId: String,
+        campsiteName: String,
+        startDate: String,
+        endDate: String,
+        reason: String = "",
+        lotteryId: String = "",
+        reservationId: String = ""
+    ): Task<Void> = send(
+        senderId = SYSTEM_SENDER,
+        recipientIds = listOf(entrantId),
+        campsiteId = campsiteId,
+        campsiteName = campsiteName,
+        type = NotificationType.REJECTION,
+        title = REJECTION_TITLE,
+        message = rejectionMessage(campsiteName, startDate, endDate, reason),
+        lotteryId = lotteryId,
+        reservationId = reservationId
+    )
+    
     /**
      * adds a confirmation notification to a batch without committing it (US 01.05.01)
      *

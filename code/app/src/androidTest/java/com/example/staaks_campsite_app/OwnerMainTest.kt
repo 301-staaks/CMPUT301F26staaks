@@ -63,7 +63,8 @@ class OwnerMainTest {
                 onEditCampsite = { edited = it }
             )
         }
-        rule.onAllNodesWithText("Edit")[1].performClick()
+        rule.onNodeWithText("Forest Site").performClick()
+        rule.onNodeWithText("Edit").performClick()
         assertEquals("c2", edited?.id)
     }
 

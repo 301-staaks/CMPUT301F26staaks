@@ -62,6 +62,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import com.example.staaks_campsite_app.data.CampsiteRepository
 import com.example.staaks_campsite_app.data.model.Campsite
 import com.example.staaks_campsite_app.session.SessionManager
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -97,9 +98,15 @@ public val adminTabs = listOf(
 fun AdminMain(
     navController: NavController,
     campsites: List<Campsite>,
+    campsiteRepository: CampsiteRepository,
     isLoading: Boolean,
     loadError: String?
 ) {
+    var filteredCampsites by remember { mutableStateOf<List<Campsite>?>(null) }
+    val displayCampsites = filteredCampsites?.let { results ->
+        campsites.filter { campsite -> results.any { it.id == campsite.id } }
+    } ?: campsites
+
     Scaffold(
         topBar = { UiTopRow(navController = navController, title = "Home", homeRoute = "admin_main") },
         bottomBar = { UiBottomRow(navController = navController, tabs = adminTabs) }
@@ -113,6 +120,10 @@ fun AdminMain(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
+                CampsiteSearchBar(
+                    campsites = campsiteRepository,
+                    onChangeCampsites = { filteredCampsites = it }
+                )
 
                 if (isLoading) {
                     Text("Loading campsites...")
@@ -129,14 +140,14 @@ fun AdminMain(
                 if (
                     !isLoading &&
                     loadError == null &&
-                    campsites.isEmpty()
+                    displayCampsites.isEmpty()
                 ) {
-                    Text("No campsites found.")
+                    Text("No campsites found")
                 }
             }
 
             items(
-                items = campsites,
+                items = displayCampsites,
                 key = { campsite -> campsite.id }
             ) { campsite ->
                 AdminCampsiteCard(

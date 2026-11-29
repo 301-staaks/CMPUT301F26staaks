@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Forest
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ImageNotSupported
 import androidx.compose.material.icons.filled.LocationOn
@@ -65,7 +66,7 @@ import com.example.staaks_campsite_app.data.model.Campsite
 
 
 val entrantTabs = listOf(
-    Tab("entree_main", "Home", icon = Icons.Default.Home),
+    Tab("entree_main", "Campsites", icon = Icons.Default.Forest),
     Tab("entree_res_screen", "Reservations", icon = Icons.AutoMirrored.Filled.List),
     Tab("entree_inbox_screen", "Inbox", icon =Icons.Default.Notifications),
     Tab("entrant_messages_screen", "Messages", icon =Icons.Default.Textsms),

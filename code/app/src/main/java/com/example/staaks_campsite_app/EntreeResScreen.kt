@@ -97,7 +97,7 @@ fun EntreeResScreen(
         if (userType == UserType.ENTRANT) {
             val campsite = campsiteRepository?.getCampsiteById(reservation.campsiteId)
             val ownerId = campsite?.ownerId ?: ""
-            ConversationRepository().createConversation(entrantId, ownerId) { id ->
+            ConversationRepository().createConversation(entrantId, ownerId, campsiteId = reservation.campsiteId) { id ->
                 navController.navigate("entrant_conversation/$id")
             }
         }

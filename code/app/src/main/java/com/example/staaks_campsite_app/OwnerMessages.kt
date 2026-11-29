@@ -71,6 +71,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavController
+import com.example.staaks_campsite_app.data.CampsiteRepository
 import com.example.staaks_campsite_app.data.ConversationRepository
 import com.example.staaks_campsite_app.data.UserRepository
 import com.example.staaks_campsite_app.data.createUser
@@ -99,12 +100,17 @@ import kotlin.collections.lastIndex
 class ConversationListViewModel(
     userId: String,
     private val repo: ConversationRepository = ConversationRepository(),
-    private val userRepo: UserRepository = UserRepository()
+    private val userRepo: UserRepository = UserRepository(),
+    private val campRepo: CampsiteRepository = CampsiteRepository()
 ) : ViewModel() {
     val conversations: StateFlow<List<Conversation>> = repo.observeConversations(userId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val users: Flow<List<User>> = userRepo.observeUsers()
+
+    fun getCampsite(campsiteId: String): Campsite? {
+        return campRepo.campsites.find { it.id == campsiteId }
+    }
 
     fun getUser(userId: String): User? {
         return userRepo.users.find { it.id == userId }
@@ -197,6 +203,7 @@ fun OwnerMessages(navController: NavController) {
                     if (otherUserId != null) {
                         otherUser = viewModel.getUser(otherUserId)
                     }
+                    val campsite = viewModel.getCampsite(conversation.campsiteId)
                     if (otherUser == null) {
                         Card(
                             modifier = Modifier
@@ -234,8 +241,8 @@ fun OwnerMessages(navController: NavController) {
 
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Text(otherUser?.name?: "User", fontSize = 18.sp)
-                                Text("Campsite: —")
-                                Text("Last message preview…", color = Color.Gray)
+                                Text("Campsite: ${campsite?.name ?: "—"}")
+                                Text(conversation.lastMessageText, color = Color.Gray)
                             }
                         }
 

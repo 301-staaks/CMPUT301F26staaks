@@ -17,12 +17,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.model.CameraPosition
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.rememberMarkerState
+import org.maplibre.compose.camera.CameraPosition
+import org.maplibre.compose.expressions.dsl.const
+import org.maplibre.compose.layers.CircleLayer
+import org.maplibre.compose.map.MaplibreMap
+import org.maplibre.compose.map.rememberMapState
+import org.maplibre.compose.sources.GeoJsonData
+import org.maplibre.compose.sources.rememberGeoJsonSource
+import org.maplibre.compose.style.BaseStyle
+import org.maplibre.spatialk.geojson.Position
 
 fun isMapsApiKeyConfigured(context: Context): Boolean {
     return try {
@@ -36,53 +44,36 @@ fun isMapsApiKeyConfigured(context: Context): Boolean {
 
 @Composable
 fun PinMap(position: LatLng, title: String?, snippet: String? = null, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val apiKeyConfigured = remember { isMapsApiKeyConfigured(context) }
+    val pinCoord = Position(longitude = position.longitude, latitude = position.latitude)
 
-    if (!apiKeyConfigured) {
-        Card(modifier = modifier) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (!title.isNullOrBlank()) {
-                        Text(text = title)
-                    }
-                    if (!snippet.isNullOrBlank()) {
-                        Text(text = snippet)
-                    }
-                    Text(text = "Lat: ${position.latitude}, Lng: ${position.longitude}")
-                    Text(
-                        text = "Google Maps API Key not configured.\nSet MAPS_API_KEY in local.properties",
-                        color = Color.Red,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                }
-            }
-        }
-        return
-    }
+    val mapState = rememberMapState(
+        initialCameraPosition = CameraPosition(target = pinCoord, zoom = 10.0),
+        baseStyle = BaseStyle.Uri("https://tiles.openfreemap.org/styles/liberty")
+    ) {
+        val point = rememberGeoJsonSource(
+            data = GeoJsonData.JsonString("""{"type":"Point","coordinates":[${position.longitude},${position.latitude}]}""")
+        )
 
-    val camera = rememberCameraPositionState {
-        this.position = CameraPosition.fromLatLngZoom(position, 15f)
+        CircleLayer(
+            id = "pin",
+            source = point,
+            radius = const(8.dp),
+            color = const(Color.Red),
+            strokeWidth = const(2.dp),
+            strokeColor = const(Color.White)
+        )
     }
-    LaunchedEffect(position) {
-        camera.animate(CameraUpdateFactory.newLatLngZoom(position, 15f))
-    }
+//    LaunchedEffect(position) {
+//        camera.animate(CameraUpdateFactory.newLatLngZoom(position, 15f))
+//    }
 
     val markerState = rememberMarkerState(position = position)
     LaunchedEffect(position) { markerState.position = position }
 
     Text("lat = ${position.latitude}, lng = ${position.longitude}")
 
-    GoogleMap(modifier = modifier, cameraPositionState = camera) {
-        Marker(
-            state = markerState,
-            title = title,
-            snippet = snippet,
-        )
-    }
+    MaplibreMap(
+        modifier = modifier,
+        state = mapState
+    )
 }

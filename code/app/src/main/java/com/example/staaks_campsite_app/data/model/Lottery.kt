@@ -35,8 +35,8 @@ class Lottery(
     var campsiteIds: MutableList<String> = mutableListOf(),
     var waitlistCapacity: Int? = null,
     var winnerIds: MutableList<String> = mutableListOf(),
-    var waitlistCount: Int = 0,
-    var membershipVersion: Int = 0
+    var awaitingResponses: Int = 0,
+    var waitlistCount: Int = 0
 ) {
     /**
      * true while entrants can join: open and inside the registration period

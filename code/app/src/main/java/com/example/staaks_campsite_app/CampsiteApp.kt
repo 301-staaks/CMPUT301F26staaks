@@ -22,6 +22,8 @@ import com.example.staaks_campsite_app.data.notifiableEntrants
 import com.example.staaks_campsite_app.data.getDeviceId
 import com.example.staaks_campsite_app.data.model.admin_campsite
 import com.example.staaks_campsite_app.data.model.owner_campsite
+import com.example.staaks_campsite_app.data.UserRepository
+import com.example.staaks_campsite_app.data.LotteryRequestRepository
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -33,9 +35,8 @@ fun CampsiteApp() {
     val navController = rememberNavController()
     val campsiteRepository = remember { CampsiteRepository() }
     val lotteryRepository = remember { LotteryRepository() }
-
-
-
+    val userRepository = remember { UserRepository() }
+    val lotteryRequestRepository = remember { LotteryRequestRepository(lotteryRepository) }
 
     val context = LocalContext.current
     val currentUserId = remember(context) { getDeviceId(context) }
@@ -213,11 +214,28 @@ fun CampsiteApp() {
                     )
                 }
 
+            val pending = lotteryRepository.lotteries
+                .filter { it.ownerId == currentUserId && it.status == "Pending" }
+                .map { lottery ->
+                    val ids = (lottery.campsiteIds + lottery.campsiteId).filter { it.isNotBlank() }.distinct()
+                    PendingLotteryUi(
+                        id = lottery.lotteryId,
+                        campsiteNames = ids.mapNotNull { id ->
+                            campsiteRepository.campsites.find { it.id == id }?.name
+                        },
+                        awaiting = lottery.awaitingResponses
+                    )
+                }
+
             OwnerLotteries(
                 navController = navController,
                 lotteries = cards,
                 isLoading = lotteryRepository.lotteriesLoading,
-                loadError = lotteryRepository.lotteryError
+                loadError = lotteryRepository.lotteryError,
+                pendingLotteries = pending,
+                onCancelPending = { id ->
+                    lotteryRequestRepository.cancelPendingLottery(id, currentUserId)
+                }
             )
         }
 
@@ -229,6 +247,27 @@ fun CampsiteApp() {
                 ownerId = currentUserId,
                 ownerCampsites = campsiteRepository.getCampsitesByOwner(currentUserId),
                 existingLotteries = lotteryRepository.lotteries,
+                otherOwnerCampsites = campsiteRepository.campsites
+                    .filter { it.ownerId.isNotBlank() && it.ownerId != currentUserId },
+                ownerNames = userRepository.users.associate { it.id to it.name },
+                onSaveWithRequests = { lottery, campsites, done ->
+                    val myName = userRepository.users.find { it.id == currentUserId }?.name ?: "An owner"
+                    // 1. save the lottery as Pending, with only the owner's own campsites
+                    lotteryRepository.saveLottery(
+                        lottery,
+                        initialStatus = "Pending",
+                        awaitingResponses = campsites.size
+                    ).addOnCompleteListener { task ->
+                        if (task.isSuccessful) {
+                            // 2. send one request + one inbox notification per requested campsite
+                            lotteryRequestRepository.sendRequests(lottery, campsites, myName) { error ->
+                                done(error)
+                            }
+                        } else {
+                            done(task.exception?.localizedMessage ?: "Could not save lottery")
+                        }
+                    }
+                },
                 onSave = { lottery, done ->
                     lotteryRepository.saveLottery(lottery)
                         .addOnCompleteListener { task ->
@@ -273,6 +312,9 @@ fun CampsiteApp() {
                         ownerCampsites = campsiteRepository
                             .getCampsitesByOwner(currentUserId),
                         existingLotteries = lotteryRepository.lotteries,
+                        otherOwnerCampsites = campsiteRepository.campsites
+                            .filter { it.ownerId.isNotBlank() && it.ownerId != currentUserId },
+                        ownerNames = userRepository.users.associate { it.id to it.name },
                         existing = existing,
                         currentWaitlistCount = lotteryRepository
                             .getWaitlistEntries(lotteryId)
@@ -342,6 +384,15 @@ fun CampsiteApp() {
         composable("owner_messages") { OwnerMessages(navController) }
         composable("owner_conversation/{conversationId}") { OwnerConversation(navController) }
         composable("owner_notifications") { OwnerNotifications(navController) }
+        composable("owner_lottery_request_notifications") {
+            OwnerLotteryRequestNotifications(
+                navController = navController,
+                ownerId = currentUserId,
+                ownerName = userRepository.users.find { it.id == currentUserId }?.name ?: "An owner",
+                lotteryRepository = lotteryRepository,
+                lotteryRequestRepository = lotteryRequestRepository
+            )
+        }
         composable(
             route = "owner_campsite_preview/{campsiteId}",
             arguments = listOf(
@@ -359,6 +410,18 @@ fun CampsiteApp() {
             val campsite = backStackEntry.toRoute<owner_campsite>()
 
             OwnerCampsite(navController, campsiteID = campsite.campsiteID)
+        }
+
+        composable("owner_lottery_waitlist/{lotteryId}") { backStackEntry ->
+            val lotteryId = backStackEntry.arguments?.getString("lotteryId") ?: ""
+            OwnerLotteryWaitlist(
+                navController = navController,
+                lotteryId = lotteryId,
+                ownerId = currentUserId,
+                lotteryRepository = lotteryRepository,
+                userRepository = userRepository,
+                campsiteRepository = campsiteRepository
+            )
         }
     }
 }

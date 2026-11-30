@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,87 +42,18 @@ fun PolicyGuidelinesPage(navController: NavController) {
     var notiToggle by remember { mutableStateOf(true) }
     var editToggle by remember { mutableStateOf(false) }
 
-    Column(
+    Scaffold(
+        topBar = { UiTopRow(navController, "Policy", "entree_main")},
+        bottomBar = {UiBottomRow(navController, entrantTabs )}
 
-    ) {
-        /*
-        Pinned Top Row
-         */
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()            // Makes the row span the full width
-                .background(color = Color(0xFF1B5E20))
-                .padding(16.dp)
-
-        ){
-            Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                Button(
-                    onClick = {
-                        navController.navigate("profile_screen")
-
-                    },
-
-                    ) {
-                    Text("Back")
-                }
-            }
-
-
-            Text(
-                text = "Policy",
-                fontSize = 25.sp,
-                color = Color.White,
-                modifier = Modifier.align(Alignment.CenterVertically)
-            )
-            Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.CenterEnd
-            ) {
-
-                // Create Top Right Button Here
-
-            }
-        }
-
-        // This is for when the admin is spoofing a different user. Logic must be implemented here to allow this to pop up
-        if (false){
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()            // Makes the row span the full width
-                    .background(color = Color(0xFF63B267))
-                    .heightIn(max = 45.dp)
-                    .padding(5.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly
-
-            ) {
-                Text(
-                    text = "View:",
-                    fontSize = 15.sp,
-                    color = Color.White
-                )
-                Button(onClick = { /* ... */ }) { Text("Admin") }
-                Button(onClick = { /* ... */ }) { Text("Owner") }
-                Button(onClick = { /* ... */ }) { Text("Entree") }
-
-
-            }
-        }
-
-
-
-
-
-
-
+    ) { innerPadding ->
+        // =======================================================
+        // 3. INNER SCREEN CONTENT
+        // =======================================================
         Box(
             modifier = Modifier
-                .weight(1f)
-
+                .fillMaxSize()
+                .padding(innerPadding) // Fits exactly between Top & Bottom menus
         ) {
             /*
             -------------------------------------------------------------------------------------------------------------------------------------
@@ -132,33 +65,8 @@ fun PolicyGuidelinesPage(navController: NavController) {
                     .fillMaxWidth()
                     .padding(16.dp)
             ) {
-                Text("Give us all your personal information")
+                Text("1. Don't be racist \n2. Keep it PG-13\n")
             }
-        }
-
-
-        // Pinned Bottom Row
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(color = Color.LightGray)
-                .padding(5.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            Button(onClick = { navController.navigate("entree_res_screen") }) { Text("1") }
-            Button(onClick = { navController.navigate("entree_inbox_screen")}) { Text("2") }
-            Button(onClick = { navController.navigate("entrant_messages_screen") }) { Text("3") }
-            Button(onClick = { navController.navigate("qr_scanner_screen") }) { Text("4") }
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(color = Color.LightGray)
-                .heightIn(max = 16.dp)
-                .heightIn(min = 16.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-
         }
     }
 }

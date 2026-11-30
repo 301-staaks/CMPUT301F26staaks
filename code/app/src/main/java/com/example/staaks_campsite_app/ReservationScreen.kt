@@ -107,7 +107,7 @@ fun ReservationScreen(
 
     val onMessage: (reservation: Reservation) -> Unit = { reservation ->
         if (userType == UserType.OWNER) {
-            ConversationRepository().createConversation(userId, reservation.entrantId) { id ->
+            ConversationRepository().createConversation(userId, reservation.entrantId, campsiteId = reservation.campsiteId) { id ->
                 navController.navigate("owner_conversation/$id")
             }
         }

@@ -383,9 +383,8 @@ fun CampsiteApp() {
         }
         composable("owner_messages") { OwnerMessages(navController) }
         composable("owner_conversation/{conversationId}") { OwnerConversation(navController) }
-        composable("owner_notifications") { OwnerNotifications(navController) }
-        composable("owner_lottery_request_notifications") {
-            OwnerLotteryRequestNotifications(
+        composable("owner_notifications") {
+            OwnerNotifications(
                 navController = navController,
                 ownerId = currentUserId,
                 ownerName = userRepository.users.find { it.id == currentUserId }?.name ?: "An owner",

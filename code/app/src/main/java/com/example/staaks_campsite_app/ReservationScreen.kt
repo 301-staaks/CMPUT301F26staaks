@@ -98,9 +98,9 @@ fun ReservationScreen(
 
     val onClicked: (reservation: Reservation) -> Unit = {
         if (userType == UserType.OWNER) {
-            // TODO: navigate to owner campsite preview
+            navController.navigate("owner_campsite_preview/${it.campsiteId}")
         } else {
-            // TODO: navigate to entrant campsite preview
+            navController.navigate("entrant_campsite/${it.campsiteId}")
         }
     }
 

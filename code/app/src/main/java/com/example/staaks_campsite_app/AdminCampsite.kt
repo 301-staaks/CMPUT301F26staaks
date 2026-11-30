@@ -3,6 +3,7 @@ package com.example.staaks_campsite_app
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -48,6 +49,8 @@ import com.example.staaks_campsite_app.data.CampsiteRepository
 import com.example.staaks_campsite_app.data.ReviewRepository
 import com.example.staaks_campsite_app.data.UserRepository
 import androidx.compose.foundation.shape.CircleShape
+import com.example.staaks_campsite_app.CampsiteTagBadges
+import com.example.staaks_campsite_app.data.model.CampsiteTag
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
@@ -191,6 +194,7 @@ fun AdminCampsite(navController: NavController, campsiteId: String) {
                 }
 
                 if (campsite != null) {
+                    val tags = remember(campsite.tags) { campsite.tags.mapNotNull { name -> runCatching { CampsiteTag.valueOf(name) }.getOrNull() }.distinct() }
 
                     // Name + rating
                     Row(
@@ -259,6 +263,29 @@ fun AdminCampsite(navController: NavController, campsiteId: String) {
                             text = "💰 Price per Night: \$${String.format("%.2f", campsite.price)}",
                             fontSize = 14.sp
                         )
+                    }
+
+                    // shows tags if there are any
+                    if (tags.isNotEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                .background(color = Color(0xFFF1F8E9), shape = RoundedCornerShape(8.dp))
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = "Features & Amenities",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF1B5E20)
+                                )
+                                CampsiteTagBadges(tags = tags)
+                            }
+                        }
+                    } else {
+                        Text("Not tags available.")
                     }
 
                     Column(

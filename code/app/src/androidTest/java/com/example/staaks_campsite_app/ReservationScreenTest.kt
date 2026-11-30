@@ -34,7 +34,10 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+/*
+ AI usage, Anthropic, Claude, "Generate me a test for the ReservationScreen with a fakeFirestore", 2026-11-28
 
+ */
 /**
  * UI tests for the Reservations screen, run against a fake Firestore (no real Firebase).
  *

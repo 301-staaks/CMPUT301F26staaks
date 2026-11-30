@@ -4,12 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -211,16 +213,20 @@ fun AdminCampsite(navController: NavController, campsiteId: String) {
                                 .fillMaxWidth()
                                 .height(200.dp),
                             preferredItemWidth = 186.dp,
-                            itemSpacing = 8.dp
+                            itemSpacing = 8.dp,
+                            contentPadding = PaddingValues(horizontal = 16.dp)
                         ) { i ->
-                            AsyncImage(
-                                model = images[i],
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .maskClip(MaterialTheme.shapes.medium)
-                            )
+                            if (i in campsite.images.indices) {
+                                val image = campsite.images[i]
+                                StoredImage(
+                                    imageId = image,
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(200.dp)
+                                        .maskClip(RoundedCornerShape(8.dp))
+                                )
+                            }
                         }
                     }
 

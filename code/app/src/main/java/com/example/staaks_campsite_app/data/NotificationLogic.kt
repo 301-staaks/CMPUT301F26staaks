@@ -47,12 +47,14 @@ fun ownerTitle(title: String, campsiteName: String): String =
 /** the entrant's Reservations screen, which opens on its Reservations tab */
 const val ENTRANT_RESERVATIONS_ROUTE = "entree_res_screen"
 
+/** the Lottery Win page for a lottery, where the winner picks a campsite and dates */
+fun lotteryWinRoute(lotteryId: String): String = "lottery_win/$lotteryId"
+
 /**
- * true for notifications that open a dialog in the inbox: win (Confirm Reservation,
- * then Download CSV), confirmation and cancellation (Download CSV)
+ * true for notifications that open a dialog in the inbox: confirmation and
+ * cancellation (Download CSV). wins open the Lottery Win page instead, see [inboxRoute]
  */
 fun opensDetail(notification: Notification): Boolean = notification.type in setOf(
-    NotificationType.WIN,
     NotificationType.CONFIRMATION,
     NotificationType.CANCELLATION
 )
@@ -60,13 +62,16 @@ fun opensDetail(notification: Notification): Boolean = notification.type in setO
 /**
  * where tapping a notification that has no dialog goes
  *
- * not selected opens the Reservations screen (US 01.03.02). owner messages
- * already show their whole text, so they open nothing
+ * a win opens the Lottery Win page for its lottery (US 01.05.01). not selected
+ * opens the Reservations screen (US 01.03.02). owner messages already show their
+ * whole text, so they open nothing
  *
  * @param notification the notification that was tapped
  * @return the route to open, or null to stay in the inbox
  */
 fun inboxRoute(notification: Notification): String? = when (notification.type) {
+    NotificationType.WIN ->
+        notification.lotteryId.takeIf { it.isNotBlank() }?.let { lotteryWinRoute(it) }
     NotificationType.NOT_SELECTED -> ENTRANT_RESERVATIONS_ROUTE
     else -> null
 }

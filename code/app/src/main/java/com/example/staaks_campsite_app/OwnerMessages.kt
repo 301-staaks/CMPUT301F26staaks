@@ -236,7 +236,7 @@ fun OwnerMessages(navController: NavController) {
                                     .size(100.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                UserProfileImagePreview(size=80.dp, imageId = "")
+                                UserProfileImagePreview(size=80.dp, imageId = otherUser?.profileImageId ?: "")
                             }
 
                             Column(modifier = Modifier.padding(12.dp)) {

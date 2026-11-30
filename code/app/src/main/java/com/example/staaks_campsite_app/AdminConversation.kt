@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.ArrowUpward
@@ -34,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -80,14 +82,33 @@ fun AdminConversation(navController: NavController, conversationId: String) {
                 }
 
                 Column(modifier = Modifier.align(Alignment.Center)) {
-                    Text(
-                        text = viewModel.getUser(conversation?.participantIds[0] ?: "")?.name ?: "",
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = viewModel.getUser(conversation?.participantIds[1] ?: "")?.name ?: "",
-                        fontWeight = FontWeight.Bold,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFF1B5E20))
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = viewModel.getUser(conversation?.participantIds[0] ?: "")?.name ?: "",
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .clip(CircleShape)
+                                .background(Color.LightGray)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = viewModel.getUser(conversation?.participantIds[1] ?: "")?.name ?: "",
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+
                 }
 
 
@@ -106,7 +127,7 @@ fun AdminConversation(navController: NavController, conversationId: String) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     itemsIndexed(messages) { index, message ->
-                        val isOnRight = message.senderId == conversation!!.participantIds[0]
+                        val isOnRight = message.senderId == (conversation?.participantIds[0] ?: "")
                         val timestampFull = message.sentDate?.toDate().toString()
                         val timestamp = if (message.sentDate == null) {""} else {timestampFull.substring(4, 16)}
                         MessageBubble(

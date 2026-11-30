@@ -20,4 +20,4 @@ Arturo Cachon Torres
 AI USAGE
 -------------------------------------------------------------------
 
-AI was used to debug the program
+AI was used to debug the program and guide the development of a worker that checks lotteries in the firebase every minute that were ready to draw.

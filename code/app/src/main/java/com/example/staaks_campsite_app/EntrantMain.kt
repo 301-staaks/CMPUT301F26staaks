@@ -104,74 +104,7 @@ fun EntrantMain(
     Scaffold(
         topBar = { UiTopRow(navController, selectedTab, "entree_main")},
         bottomBar = {UiBottomRow(navController, entrantTabs )}
-            /*
-            NavigationBar(containerColor = Color(0xFF1B5E20)) {
-                NavigationBarItem(
-                    selected = selectedTab == "Reservations",
-                    onClick = {
-                        // opens the reservations screen, where entrants can view cancelled bookings in history
-                        navController.navigate("entree_res_screen")
-                    },
-                    icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Reservations") },
-                    label = { Text("Reservations")},
-                    colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = Color(0xFF63B267),
-                        selectedIconColor = Color.White,
-                        selectedTextColor = Color.White,
-                        unselectedIconColor = Color.White.copy(alpha = 0.8f),
-                        unselectedTextColor = Color.White.copy(alpha = 0.8f),
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == "Inbox",
-                    onClick = { selectedTab = "Inbox" },
-                    icon = { Icon(Icons.Default.Search, contentDescription = "Inbox") },
-                    label = { Text("Inbox") },
-                    colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = Color(0xFF63B267),
-                        selectedIconColor = Color.White,
-                        selectedTextColor = Color.White,
-                        unselectedIconColor = Color.White.copy(alpha = 0.8f),
-                        unselectedTextColor = Color.White.copy(alpha = 0.8f),
-                    )
 
-                )
-                NavigationBarItem(
-                    selected = selectedTab == "Messages",
-                    onClick = { selectedTab = "Messages" },
-                    icon = { Icon(Icons.Default.Textsms, contentDescription = "Message") },
-                    label = { Text("Message") },
-                    colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = Color(0xFF63B267),
-                        selectedIconColor = Color.White,
-                        selectedTextColor = Color.White,
-                        unselectedIconColor = Color.White.copy(alpha = 0.8f),
-                        unselectedTextColor = Color.White.copy(alpha = 0.8f),
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == "Scan",
-
-                    // opens the actual qr scanner
-                    onClick = {
-                        navController.navigate("qr_scanner_screen") {
-                            launchSingleTop = true
-                        }
-                    },
-                    icon = { Icon(Icons.Default.QrCode, contentDescription = "Scan") },
-                    label = { Text("Scan") },
-                    colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = Color(0xFF63B267),
-                        selectedIconColor = Color.White,
-                        selectedTextColor = Color.White,
-                        unselectedIconColor = Color.White.copy(alpha = 0.8f),
-                        unselectedTextColor = Color.White.copy(alpha = 0.8f),
-                    )
-                )
-            }
-        }
-
-                 */
     ) { innerPadding ->
         // =======================================================
         // 3. INNER SCREEN CONTENT

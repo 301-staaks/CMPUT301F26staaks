@@ -3,7 +3,10 @@ package com.example.staaks_campsite_app.data
 import androidx.compose.runtime.mutableStateListOf
 import com.example.staaks_campsite_app.data.model.Lottery
 import com.example.staaks_campsite_app.data.model.WaitlistEntry
+import com.google.android.gms.tasks.Task
+import com.google.android.gms.tasks.Tasks
 import com.google.firebase.Firebase
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.firestore
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -229,6 +232,70 @@ class LotteryRepository {
             }
         }
         return false
+    }
+
+    /**
+     * releases an entrant's win and draws a replacement from the remaining entrants
+     * (US 01.04.03)
+     *
+     * everything is saved in one batch, so a failure leaves the win unchanged
+     *
+     * @param lotteryId the lottery the entrant won
+     * @param entrantId the entrant declining
+     * @param reason why they declined, or blank
+     * @param existingEntrantIds ids of profiles that still exist, for the replacement draw
+     * @param onReplacement called with the new winner's entry once the batch is saved
+     * @return a task that fails if the decline could not be saved
+     */
+    fun declineWin(
+        lotteryId: String,
+        entrantId: String,
+        reason: String,
+        existingEntrantIds: Set<String>,
+        onReplacement: (WaitlistEntry) -> Unit = {},
+        newStatus: String = "Declined"
+    ): Task<Void> {
+        val entry = _waitlistEntries.find {
+            it.lotteryId == lotteryId && it.entrantId == entrantId
+        } ?: return Tasks.forException(IllegalStateException("Your entry could not be found."))
+
+        val lottery = getLottery(lotteryId)
+            ?: return Tasks.forException(IllegalStateException("The lottery could not be found."))
+        if (!lottery.winnerIds.contains(entrantId)) {
+            return Tasks.forException(IllegalStateException("You are not a winner of this lottery."))
+        }
+
+        val replacement = LotteryDraw().selectReplacement(
+            lotteryId = lotteryId,
+            entries = getWaitlistEntries(lotteryId),
+            existingEntrantIds = existingEntrantIds,
+            seed = System.currentTimeMillis()
+        )
+
+        val batch = db.batch()
+        batch.update(
+            waitlistRef.document(entry.entryId),
+            mapOf(
+                "status" to newStatus,
+                "declineReason" to reason.trim(),
+                "replacementProcessed" to true
+            )
+        )
+        batch.update(lotteriesRef.document(lotteryId), "winnerIds", FieldValue.arrayRemove(entrantId))
+        if (replacement != null) {
+            batch.update(
+                waitlistRef.document(replacement.entryId),
+                mapOf("status" to "Selected", "selectedAt" to System.currentTimeMillis())
+            )
+            batch.update(
+                lotteriesRef.document(lotteryId),
+                "winnerIds", FieldValue.arrayUnion(replacement.entrantId)
+            )
+        }
+
+        return batch.commit().addOnSuccessListener {
+            if (replacement != null) onReplacement(replacement)
+        }
     }
 
     /**

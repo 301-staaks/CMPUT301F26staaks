@@ -1,6 +1,9 @@
 package com.example.staaks_campsite_app.Entree
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,12 +18,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,16 +54,25 @@ import com.example.staaks_campsite_app.data.CampsiteRepository
 import com.example.staaks_campsite_app.data.model.Campsite
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.RectangleShape
 import com.example.staaks_campsite_app.data.LotteryRepository
 import com.example.staaks_campsite_app.EntrantLotteryJoin
+import com.example.staaks_campsite_app.PinMap
 import com.example.staaks_campsite_app.StoredImage
 import com.example.staaks_campsite_app.data.ConversationRepository
+import com.example.staaks_campsite_app.data.ReviewRepository
 import com.example.staaks_campsite_app.data.UserRepository
 import com.example.staaks_campsite_app.data.model.Conversation
 import com.example.staaks_campsite_app.data.model.Message
 import com.example.staaks_campsite_app.data.model.User
 import com.example.staaks_campsite_app.data.model.UserType
 import com.example.staaks_campsite_app.session.SessionManager
+import com.google.android.gms.maps.model.LatLng
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -96,7 +111,8 @@ fun EntreeCampsite(
     navController: NavController,
     campsiteID: String,
     lotteryRepository: LotteryRepository,
-    entrantId: String
+    entrantId: String,
+    previewMode: Boolean = false
 ) {
 
     val scrollState = rememberScrollState()
@@ -107,6 +123,12 @@ fun EntreeCampsite(
     val campRepo = remember(campsiteID) {
         CampsiteRepository()
     }
+
+    var reviewRepository = remember { ReviewRepository() }
+    var reviews = reviewRepository.getReviewsForCampsite(campsiteID)
+    var reviewScreen by remember { mutableStateOf(false) }
+    var userRepository = remember { UserRepository() }
+    val users = userRepository.users
 
     // stops listening when the screen leaves
     DisposableEffect(campRepo) {
@@ -161,146 +183,244 @@ fun EntreeCampsite(
 // until here
     val imageNum = campsite.images.size
 
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(scrollState),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+    val address = campsite.address
+    val coords = campsite.coords
+
+    val scrollState = rememberScrollState()
+
+    if (!reviewScreen) {
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(scrollState),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            IconButton(
-                onClick = {
-                    navController.navigate("entree_main")
-                },
-                colors = IconButtonDefaults.iconButtonColors(
+            Row(
+                modifier = Modifier
+                    .padding(16.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(
+                    onClick = {
+                        navController.popBackStack()
+                    },
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = Color(0xFF009E60),
+                        contentColor = Color.White
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBackIosNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+
+                Text(
+                    text = campsite.name,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1B5E20),
+                    modifier = Modifier.weight(1f)
+                )
+
+                Text(
+                    text = "⭐ ${String.format("%.1f", campsite.rating)} (${campsite.ratingCount})",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFFE65100)
+                )
+            }
+
+            if (imageNum > 0) {
+                HorizontalMultiBrowseCarousel(
+                    state = rememberCarouselState { imageNum },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight()
+                        .padding(top = 8.dp, bottom = 16.dp),
+                    preferredItemWidth = 186.dp,
+                    itemSpacing = 8.dp,
+                    contentPadding = PaddingValues(horizontal = 16.dp)
+                ) { i ->
+                    if (i in campsite.images.indices) {
+                        val image = campsite.images[i]
+                        StoredImage(
+                            imageId = image,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                                .maskClip(RoundedCornerShape(8.dp))
+                        )
+                    }
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .background(color = Color(0xFFF1F8E9), shape = RoundedCornerShape(8.dp))
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "Details",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF1B5E20)
+                    )
+                    Text(text = "📍 Location: ${campsite.location}", fontSize = 14.sp)
+                    Text(text = "👥 Capacity: ${campsite.capacity} guests", fontSize = 14.sp)
+                    Text(
+                        text = "💰 Price per Night: \$${String.format("%.2f", campsite.price)}",
+                        fontSize = 14.sp
+                    )
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .background(color = Color(0xFFF5F5F5), shape = RoundedCornerShape(8.dp))
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "Description",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF1B5E20)
+                    )
+                    Text(
+                        text = campsite.description.ifBlank { "No description available." },
+                        fontSize = 14.sp
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            if (address == null) {
+                Box(
+                    Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) { CircularProgressIndicator() }
+            } else {
+                PinMap(
+                    position = LatLng(coords.latitude, coords.longitude),
+                    snippet = address,
+                    title = campsite.name,
+                    modifier = Modifier.width(300.dp).height(300.dp),
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Button(
+                    onClick = { reviewScreen = true },
+                    shape = RectangleShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF009E60),
+                        contentColor = Color.White
+                    ),
+                    enabled = !previewMode
+                ) { Text("Reviews") }
+            }
+
+
+            if (!previewMode) {
+                EntrantLotteryJoin(
+                    campsiteId = campsite.id,
+                    lotteryRepository = lotteryRepository,
+                    entrantId = entrantId
+                )
+            } else {
+                Text("Lottery joining is not available in preview mode.")
+            }
+        }
+    }
+
+
+    if (reviewScreen) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Button(
+                onClick = { reviewScreen = false },
+                shape = RectangleShape,
+                colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF009E60),
                     contentColor = Color.White
                 )
-            ){
-                Icon(
-                    imageVector = Icons.Default.ArrowBackIosNew,
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+            ) { Text("Back") }
 
-            Text(
-                text = campsite.name,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF1B5E20),
-                modifier = Modifier.weight(1f)
-            )
-
-            Text(
-                text = "⭐ ${String.format("%.1f", campsite.rating)} (${campsite.ratingCount})",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFFE65100)
-            )
-        }
-
-        if (imageNum > 0) {
-            HorizontalMultiBrowseCarousel(
-                state = rememberCarouselState { imageNum },
+            LazyColumn(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .wrapContentHeight()
-                    .padding(top = 8.dp, bottom = 16.dp),
-                preferredItemWidth = 186.dp,
-                itemSpacing = 8.dp,
-                contentPadding = PaddingValues(horizontal = 16.dp)
-            ) { i ->
-                if (i in campsite.images.indices) {
-                    val image = campsite.images[i]
-                    StoredImage(
-                        imageId = image,
-                        contentDescription = null,
+                    .fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(
+                    items = reviews,
+                    key = { review -> review.id }
+                ) { review ->
+
+
+                    val username = users.find { it.id == review.userId }?.name ?: ""
+
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(200.dp)
-                            .maskClip(RoundedCornerShape(8.dp))
-                    )
-                }
-            }
-        }
+                            .background(color = Color(0xFFD8FAD0))
+                            .border(width = 2.dp, color = Color.Gray)
+                    ) {
+                        Row() {
 
-        Box(
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-                .background(color = Color(0xFFF1F8E9), shape = RoundedCornerShape(8.dp))
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = "Details", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1B5E20))
-                Text(text = "📍 Location: ${campsite.location}", fontSize = 14.sp)
-                Text(text = "👥 Capacity: ${campsite.capacity} guests", fontSize = 14.sp)
-                Text(text = "💰 Price per Night: \$${String.format("%.2f", campsite.price)}", fontSize = 14.sp)
-            }
-        }
 
-        Box(
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-                .background(color = Color(0xFFF5F5F5), shape = RoundedCornerShape(8.dp))
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = "Description", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1B5E20))
-                Text(text = campsite.description.ifBlank { "No description available." }, fontSize = 14.sp)
-            }
-        }
+                            Text(
+                                modifier = Modifier
+                                    .padding(16.dp),
+                                text = campsite?.name ?: "",
+                                fontSize = 30.sp
+                            )
 
-        Spacer(modifier = Modifier.weight(1f))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Text("Rate this Campsite!", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            horizontalArrangement = Arrangement.Center
-        ) {
-            for (score in 1..5) {
-                Button(
-                    onClick = {
-                        if (campsite.id.isNotBlank()) {
-                            if (campsite.rating == 0.0) {
-                                campsite.rating = score.toDouble()
-                            } else {
-                                campsite.rating = (campsite.rating * campsite.ratingCount + score) / (campsite.ratingCount + 1)
+                            repeat(maxOf(0, review.rating.toInt())) {
+                                Text(
+                                    modifier = Modifier.padding(top = 16.dp),
+                                    text = "⭐",
+                                    fontSize = 20.sp
+                                )
                             }
-                            campsite.ratingCount++
-                            campRepo.addOrUpdateCampsite(campsite)
                         }
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF4CAF50),
-                        contentColor = Color.White
-                    )
-                ) { Text(score.toString()) }
-                if (score < 5) {
-                    Spacer(modifier = Modifier.width(4.dp))
+
+                        Text(
+                            modifier = Modifier
+                                .padding(16.dp),
+                            text = username,
+                            fontSize = 20.sp
+                        )
+
+                        Text(
+                            modifier = Modifier
+                                .padding(16.dp),
+                            text = review.comment,
+                            fontSize = 15.sp
+                        )
+
+                    }
                 }
             }
         }
-
-        EntrantLotteryJoin(
-            campsiteId = campsite.id,
-            lotteryRepository = lotteryRepository,
-            entrantId = entrantId
-        )
     }
 }

@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
@@ -65,11 +67,22 @@ fun CampsiteSearchBar(
             // SearchBar
             OutlinedTextField(
                 value = keyword,
-                onValueChange = { keyword = it },
+                onValueChange = {
+                    keyword = it
+                    if (it.isBlank()) {
+                        onChangeCampsites(campsites.filterCampsites("", location, date, capacity))
+                    }
+                },
                 label = { Text("Keyword") },
                 modifier = Modifier.weight(0.6f),
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(
+                    onSearch = {
+                        onChangeCampsites(campsites.filterCampsites(keyword, location, date, capacity))
+                    }
+                )
             )
 
             // search button
@@ -161,7 +174,7 @@ fun CampsiteSearchBar(
                         }
 
                         OutlinedTextField(
-                            value = capacity.toString(),
+                            value = if (capacity == 0) "" else capacity.toString(),
                             onValueChange = { capacity = it.toIntOrNull() ?: 0 },
                             label = { Text("Number of Guests") },
                             modifier = Modifier.fillMaxWidth(),
@@ -179,6 +192,7 @@ fun CampsiteSearchBar(
                                     errorMessage = null
                                     capacity = 0
                                     showFilter = false
+                                    onChangeCampsites(campsites.filterCampsites(keyword, "", emptyList(), 0))
                                 },
                                 modifier = Modifier.padding(start = 8.dp).weight(1f)
                             ) {

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.staaks_campsite_app.ui.shared.PolicyGuidelinesPage
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

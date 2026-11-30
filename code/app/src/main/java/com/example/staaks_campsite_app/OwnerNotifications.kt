@@ -28,13 +28,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.staaks_campsite_app.data.LotteryRepository
-import com.example.staaks_campsite_app.data.LotteryRequestRepository
+import com.example.staaks_campsite_app.session.SessionManager
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import com.example.staaks_campsite_app.data.Repositories
-import com.example.staaks_campsite_app.data.RequestNotificationType
 import com.example.staaks_campsite_app.data.formatSentAt
-import com.example.staaks_campsite_app.data.inboxNotifications
-import com.example.staaks_campsite_app.data.model.Notification
+import com.example.staaks_campsite_app.data.getDeviceId
+import com.example.staaks_campsite_app.data.groupIntoSends
+import com.example.staaks_campsite_app.data.logName
+import com.example.staaks_campsite_app.data.recipientSummary
 
 // The following function is from Anthropic, Claude, "How do I handle lottery requests for campsites
 // from other owners using the notification system? [attached code: Notification.kt, NotificationLog.kt
@@ -43,9 +48,9 @@ import com.example.staaks_campsite_app.data.model.Notification
 /**
  * The owner's notifications screen.
  *
- * Shows the notifications sent to this owner, newest first, loaded live from firestore. Tapping a
- * notification marks it as read. Shows notifications for requests for other owners' campsites, as
- * well as accepted or declined requests.
+ * Has the Send Notification button (US 02.10.01) and the list of notifications this
+ * owner sent, newest first (US 02.10.02). Tapping one shows the full message and
+ * every recipient.
  *
  * @param navController controls navigation to other screens
  * @param ownerId the id of the owner whose inbox this is
@@ -107,159 +112,53 @@ fun OwnerNotifications(
                 }
             }
 
-            if (result == null) {
-                item { Text("Loading notifications...") }
-            } else if (result.isFailure) {
+            val context = LocalContext.current
+            val ownerId = remember(context) { getDeviceId(context) }
+            val sentFlow = remember(ownerId) { Repositories.notifications.observeSent(ownerId) }
+            val sentResult by sentFlow.collectAsState(initial = null)
+            val sends = groupIntoSends(sentResult?.getOrNull() ?: emptyList())
+            val namesById = Repositories.users.users.associate { it.id to it.name }
+            var expanded by remember { mutableStateOf("") }
+
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // opens the owner's Send Notification form (US 02.10.01)
                 item {
-                    Text(
-                        text = "Could not load your notifications.",
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-            } else if (notifications.isEmpty()) {
-                item { Text("You have no notifications.") }
-            }
-
-            items(items = notifications, key = { it.notificationId }) { note ->
-                val request = lotteryRequestRepository.getRequest(note.lotteryId, note.campsiteId)
-                val lottery = lotteryRepository.getLottery(note.lotteryId)
-                val lotteryWaiting = lottery?.status == "Pending"
-
-                // does this notification still need an answer from the owner?
-                val needsAnswer = when (note.type) {
-                    RequestNotificationType.REQUEST ->
-                        request?.status == "Pending" && lotteryWaiting
-                    RequestNotificationType.DECLINED ->
-                        request?.status == "Declined" && lotteryWaiting
-                    else -> false
+                    Button(
+                        onClick = { navController.navigate("owner_lottery_notification") },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 64.dp)
+                    ) {
+                        Text("Send Notification", fontSize = 20.sp)
+                    }
                 }
 
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            if (!note.isRead) {
-                                Repositories.notifications.markAsRead(note.notificationId)
-                            }
-                        }
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Row {
-                            Text(
-                                text = note.title,
-                                fontSize = 18.sp,
-                                fontWeight = if (note.isRead) FontWeight.Normal else FontWeight.Bold,
-                                modifier = Modifier.weight(1f)
-                            )
-                            if (!note.isRead) {
-                                Text(text = "New", color = MaterialTheme.colorScheme.primary)
-                            }
-                        }
-                        Text(note.message)
-                        Text(
-                            text = "Campsite: ${note.campsiteName.ifBlank { "-" }} | " +
-                                    formatSentAt(note.sentAt),
-                            color = Color.Gray,
-                            fontSize = 12.sp
-                        )
+                item {
+                    when {
+                        sentResult == null -> Text("Loading sent notifications...")
+                        sentResult?.isFailure == true -> Text("Could not load sent notifications.", color = Color.Red)
+                        sends.isEmpty() -> Text("No notifications sent")
+                    }
+                }
 
-                        // the lottery a request is about
-                        if (lottery != null &&
-                            (note.type == RequestNotificationType.REQUEST ||
-                                    note.type == RequestNotificationType.DECLINED)
-                        ) {
-                            Text("Registration: ${lottery.registrationStartDate} to ${lottery.registrationEndDate}")
-                            Text("Booking: ${lottery.bookingStartDate} to ${lottery.bookingEndDate}")
-                        }
-
-                        // ---------- actions ----------
-                        if (note.type == RequestNotificationType.REQUEST) {
-                            if (needsAnswer && request != null) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.padding(top = 8.dp)
-                                ) {
-                                    Button(
-                                        enabled = !busy,
-                                        onClick = {
-                                            busy = true
-                                            message = null
-                                            lotteryRequestRepository.respond(
-                                                request, true, ownerId, ownerName, note.campsiteName
-                                            ) { ok, text -> report(ok, text) }
-                                        }
-                                    ) { Text("Accept") }
-                                    OutlinedButton(
-                                        enabled = !busy,
-                                        onClick = {
-                                            busy = true
-                                            message = null
-                                            lotteryRequestRepository.respond(
-                                                request, false, ownerId, ownerName, note.campsiteName
-                                            ) { ok, text -> report(ok, text) }
-                                        }
-                                    ) { Text("Deny") }
-                                }
-                            } else {
-                                Text(
-                                    text = when (request?.status) {
-                                        "Accepted" -> "You accepted this request."
-                                        "Declined" -> "You declined this request."
-                                        else -> "This request is no longer available."
-                                    },
-                                    color = Color.Gray,
-                                    modifier = Modifier.padding(top = 4.dp)
-                                )
-                            }
-                        }
-
-                        if (note.type == RequestNotificationType.DECLINED) {
-                            if (needsAnswer && request != null) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.padding(top = 8.dp)
-                                ) {
-                                    Button(
-                                        enabled = !busy,
-                                        onClick = {
-                                            busy = true
-                                            message = null
-                                            lotteryRequestRepository.decide(
-                                                request, true, ownerId
-                                            ) { ok, text -> report(ok, text) }
-                                        }
-                                    ) { Text("Create without it") }
-                                    OutlinedButton(
-                                        enabled = !busy,
-                                        onClick = {
-                                            busy = true
-                                            message = null
-                                            lotteryRequestRepository.decide(
-                                                request, false, ownerId
-                                            ) { ok, text -> report(ok, text) }
-                                        }
-                                    ) { Text("Cancel lottery") }
-                                }
-                            } else {
-                                Text(
-                                    text = when {
-                                        request?.status == "Dropped" && lottery?.status == "Closed" ->
-                                            "You cancelled this lottery."
-                                        request?.status == "Dropped" ->
-                                            "You chose to create the lottery without this campsite."
-                                        else -> "This request is no longer available."
-                                    },
-                                    color = Color.Gray,
-                                    modifier = Modifier.padding(top = 4.dp)
-                                )
-                            }
-                        }
-
-                        // finished notifications can be removed from the inbox
-                        if (!needsAnswer) {
-                            TextButton(onClick = {
-                                Repositories.notifications.clearAll(listOf(note.notificationId))
-                            }) { Text("Clear") }
+                items(sends, key = { it.batchId }) { send ->
+                    val names = send.recipientIds.map { logName(it, namesById) }
+                    val open = expanded == send.batchId
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { expanded = if (open) "" else send.batchId }
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text(send.campsiteName.ifBlank { "Campsite" }, fontSize = 18.sp)
+                            Text("To: " + if (open) names.joinToString(", ") else recipientSummary(names))
+                            Text(if (open) send.message else send.message.take(60) + if (send.message.length > 60) "..." else "")
+                            Text(formatSentAt(send.sentAt), color = Color.Gray)
                         }
                     }
                 }

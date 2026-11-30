@@ -10,6 +10,7 @@ package com.example.staaks_campsite_app.data.model
  * @property status the current participation state
  * @property selectedAt the selection timestamp, or zero if never selected
  * @property replacementProcessed whether a released invitation was handled
+ * @property declineReason why the entrant declined their win, or blank
  */
 
 class WaitlistEntry(
@@ -19,5 +20,6 @@ class WaitlistEntry(
     var joinedDate: String = "",
     var status: String = "Waiting",
     var selectedAt: Long = 0L,
-    var replacementProcessed: Boolean = false
+    var replacementProcessed: Boolean = false,
+    var declineReason: String = ""
 )

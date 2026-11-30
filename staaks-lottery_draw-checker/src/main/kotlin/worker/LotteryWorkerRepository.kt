@@ -13,6 +13,7 @@ import java.time.ZoneId
 class LotteryWorkerRepository(private val db: Firestore) {
     private val planner = DrawPlanner()
     private val random = SecureRandom()
+    private val notifications = DrawNotifications()
 
     // shows the lottery settings and the number of waitlist entries
     fun check(lotteryId: String) {
@@ -103,6 +104,9 @@ class LotteryWorkerRepository(private val db: Firestore) {
                 "This version supports up to 50 campsites per lottery"
             }
 
+            // the campsite name shown in the draw notifications
+            var campsiteName = ""
+
             for (id in campsiteIds) {
                 check(isValidId(id)) {
                     "Invalid campsite id"
@@ -113,6 +117,10 @@ class LotteryWorkerRepository(private val db: Firestore) {
 
                 check(campsite.exists()) {
                     "A campsite no longer exists"
+                }
+
+                if (id == campsiteId || campsiteName.isBlank()) {
+                    campsiteName = campsite.getString("name") ?: ""
                 }
             }
 
@@ -210,6 +218,27 @@ class LotteryWorkerRepository(private val db: Firestore) {
             }
 
             saveChanges(transaction, lotteryRef, plan.lotteryChanges)
+
+            // sends the win and not-selected notifications in the same transaction,
+            // so they only go out if the draw itself is saved
+            val notices = notifications.notices(
+                plan = plan,
+                entries = entries,
+                isFirstDraw = needsFirstDraw,
+                campsiteName = campsiteName.ifBlank { "your campsite" }
+            )
+
+            val sent = notifications.addToTransaction(
+                transaction = transaction,
+                notificationsRef = db.collection("notifications"),
+                notices = notices,
+                lotteryId = lotteryId,
+                campsiteId = campsiteId,
+                campsiteName = campsiteName.ifBlank { "your campsite" },
+                now = now
+            )
+
+            println("$lotteryId: adding $sent draw notifications")
 
             plan.message
         }.get()

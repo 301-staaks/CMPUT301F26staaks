@@ -114,8 +114,8 @@ fun AdminReviews(navController: NavController) {
     }
 
     Scaffold(
-        topBar = { AdminTopRow(navController = navController, title = "Reviews") },
-        bottomBar = { AdminBottomRow(navController = navController) }
+        topBar = { UiTopRow(navController = navController, title = "Reviews", homeRoute = "admin_main") },
+        bottomBar = { UiBottomRow(navController = navController, tabs = adminTabs) }
     ) { innerPadding ->
 
         LazyColumn(

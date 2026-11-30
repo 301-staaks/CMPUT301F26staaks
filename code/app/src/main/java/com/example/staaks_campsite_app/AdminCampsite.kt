@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -47,6 +48,12 @@ import com.example.staaks_campsite_app.data.CampsiteRepository
 import com.example.staaks_campsite_app.data.ReviewRepository
 import com.example.staaks_campsite_app.data.UserRepository
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -322,58 +329,82 @@ fun AdminCampsite(navController: NavController, campsiteId: String) {
                         .fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(
-                        items = reviews,
-                        key = { review -> review.id }
-                    ) { review ->
-
-
-                        val username = users.find{it.id == review.userId}?.name ?: ""
-
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(color= Color(0xFFD8FAD0))
-                                .border(width = 2.dp, color = Color.Gray)
-                        ) {
-                            Row() {
-
-
-                                Text(
-                                    modifier = Modifier
-                                        .padding(16.dp),
-                                    text = campsite?.name ?: "",
-                                    fontSize = 30.sp
-                                )
-
-                                repeat(maxOf(0, review.rating.toInt())) {
-                                    Text(
-                                        modifier = Modifier.padding(top = 16.dp),
-                                        text = "⭐",
-                                        fontSize = 20.sp
-                                    )
-                                }
-                            }
-
-                            Text(
-                                modifier = Modifier
-                                    .padding(16.dp),
-                                text = username,
-                                fontSize = 20.sp
-                            )
-
-                            Text(
-                                modifier = Modifier
-                                    .padding(16.dp),
-                                text = review.comment,
-                                fontSize = 15.sp
-                            )
-
-                        }
+                    items(items = reviews, key = { it.id }) { review ->
+                        AdminReviewCard(
+                            reviewerName = users.find { it.id == review.userId }?.name ?: "",
+                            rating = review.rating.toInt(),
+                            comment = review.comment,
+                            profileImageId = users.find { it.id == review.userId }?.profileImageId ?: ""
+                        )
                     }
                 }
             }
 
+        }
+    }
+}
+
+@Composable
+private fun AdminReviewCard(
+    reviewerName: String,
+    profileImageId: String,
+    rating: Int,
+    comment: String,
+) {
+    val stars = when {
+        rating < 0 -> 0
+        rating > 5 -> 5
+        else -> rating
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White,
+            contentColor = Color(0xFF202124)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                repeat(5) { index ->
+                    Icon(
+                        imageVector = Icons.Filled.Star,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = if (index < stars) {
+                            Color(0xFFFFB400)
+                        } else {
+                            Color(0xFFD6D6D6)
+                        }
+                    )
+                }
+
+                Text(
+                    text = "$stars/5",
+                    modifier = Modifier.padding(start = 4.dp),
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                UserProfileImagePreview(36.dp, profileImageId)
+                Text(reviewerName, style = MaterialTheme.typography.titleSmall)
+            }
+
+            Text(comment, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

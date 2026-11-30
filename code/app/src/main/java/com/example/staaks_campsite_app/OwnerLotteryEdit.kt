@@ -107,6 +107,9 @@ fun OwnerLotteryEdit(
     existingLotteries: List<Lottery> = emptyList(),
     existing: Lottery? = null,
     currentWaitlistCount: Int = 0,
+    otherOwnerCampsites: List<Campsite> = emptyList(),
+    ownerNames: Map<String, String> = emptyMap(),
+    onSaveWithRequests: ((Lottery, List<Campsite>, (String?) -> Unit) -> Unit)? = null,
     onSave: (Lottery, (String?) -> Unit) -> Unit =
         { _, done -> done("Saving is not connected") }
 ) {
@@ -131,6 +134,13 @@ fun OwnerLotteryEdit(
     var showDiscardDialog by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var screenActive by remember { mutableStateOf(true) }
+
+    var requestedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var showOtherOwners by remember { mutableStateOf(false) }
+
+    val includedOtherCampsites = otherOwnerCampsites.filter { campsite ->
+        existing?.includesCampsite(campsite.id) == true
+    }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -205,6 +215,17 @@ fun OwnerLotteryEdit(
                     }
                     FieldError(errors[ERR_CAMPSITES])
                 }
+            }
+
+            // ---------- Campsites from other Owners (US 02.04.08) ----------
+            if (isNew || includedOtherCampsites.isNotEmpty()) {
+                OtherOwnersCard(
+                    canRequest = isNew && onSaveWithRequests != null,
+                    includedCampsites = includedOtherCampsites,
+                    requestedCampsites = otherOwnerCampsites.filter { it.id in requestedIds },
+                    error = errors[ERR_REQUESTED],
+                    onChooseClick = { showOtherOwners = true }
+                )
             }
 
             // ---------- Registration period (US 02.04.03) ----------
@@ -315,7 +336,7 @@ fun OwnerLotteryEdit(
                             minCapacity = if (isNew) 0 else currentWaitlistCount,
                             existingLotteries = existingLotteries,
                             editingId = existing?.lotteryId ?: ""
-                        )
+                        ) + requestedClashErrors(requestedIds, otherOwnerCampsites, existingLotteries, bookStart, bookEnd)
                         errors = result
 
                         if (result.isEmpty()) {
@@ -324,6 +345,8 @@ fun OwnerLotteryEdit(
                                 .filter { it.id in selectedIds }
                                 .map { it.id }
                                 .toMutableList()
+
+                            ids.addAll(includedOtherCampsites.map { it.id })   // keeps campsites that already accepted
 
                             val deadline = try {
                                 // preserves the exact deadline when the end date is unchanged
@@ -345,7 +368,7 @@ fun OwnerLotteryEdit(
 
                             saving = true
 
-                            onSave(
+                            val lotteryToSave =
                                 Lottery(
                                     lotteryId = existing?.lotteryId ?: "",
                                     campsiteId = ids.firstOrNull() ?: "",
@@ -364,7 +387,8 @@ fun OwnerLotteryEdit(
                                     drawCompleted = existing?.drawCompleted ?: false,
                                     drawnAt = existing?.drawnAt ?: 0L
                                 )
-                            ) { error ->
+
+                            val finished: (String?) -> Unit = { error ->
                                 if (screenActive) {
                                     saving = false
 
@@ -377,6 +401,14 @@ fun OwnerLotteryEdit(
                                         errors = mapOf("save" to error)
                                     }
                                 }
+                            }
+
+                            val campsitesToRequest = otherOwnerCampsites.filter { it.id in requestedIds }
+
+                            if (isNew && campsitesToRequest.isNotEmpty() && onSaveWithRequests != null) {
+                                onSaveWithRequests(lotteryToSave, campsitesToRequest, finished)
+                            } else {
+                                onSave(lotteryToSave, finished)
                             }
                         }
                     },
@@ -405,6 +437,19 @@ fun OwnerLotteryEdit(
             dismissButton = {
                 TextButton(onClick = { showDiscardDialog = false }) { Text("Keep editing") }
             }
+        )
+    }
+
+    // Shows the picker screen for campsites by other owners
+    if (showOtherOwners) {
+        OtherOwnersCampsitesDialog(
+            campsites = otherOwnerCampsites,
+            ownerNames = ownerNames,
+            selectedIds = requestedIds,
+            onToggle = { id ->
+                requestedIds = if (id in requestedIds) requestedIds - id else requestedIds + id
+            },
+            onDone = { showOtherOwners = false }
         )
     }
 }

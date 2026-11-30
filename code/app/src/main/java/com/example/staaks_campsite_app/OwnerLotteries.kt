@@ -94,7 +94,9 @@ fun OwnerLotteries(
     navController: NavController,
     lotteries: List<LotteryCardUi>,
     isLoading: Boolean,
-    loadError: String?
+    loadError: String?,
+    pendingLotteries: List<PendingLotteryUi> = emptyList(),
+    onCancelPending: (String) -> Unit = {},
 ) {
     /*
     -------------------------------------------------------------------------------------------------------------------------------------
@@ -134,6 +136,8 @@ fun OwnerLotteries(
                     }
                 }
             }
+
+            item { PendingLotteriesSection(pendingLotteries, onCancelPending) }
 
             item {
                 Column(modifier = Modifier.padding(horizontal = 12.dp)) {
@@ -178,6 +182,11 @@ fun OwnerLotteries(
                                 navController.navigate("owner_lottery_notification")
                             }) { Text("New Notification") }
                         }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(onClick = {
+                            navController.navigate("owner_lottery_waitlist/${lottery.id}")
+                        }) { Text("View Waitlist") }
                     }
                 }
             }

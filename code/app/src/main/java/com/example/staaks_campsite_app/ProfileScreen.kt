@@ -56,7 +56,6 @@ fun ProfileScreen(navController: NavController) {
     val users = userRepo.users
     val currentUser = users.find { it.id == currentUserId }
 
-
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }

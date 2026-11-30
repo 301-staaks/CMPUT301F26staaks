@@ -13,12 +13,9 @@ import com.example.staaks_campsite_app.data.model.LotteryTime
 /**
  * saves lotteries and waiting list entries in firestore
  *
- * still needed: stop users from joining the same waiting list twice
- *
  * @property lotteries the lotteries loaded from firestore
  * @property waitlistEntries the waiting list entries loaded from firestore
  */
-
 class LotteryRepository {
     private val db = Firebase.firestore
     private val lotteriesRef = db.collection("lotteries")
@@ -44,12 +41,18 @@ class LotteryRepository {
      * saves a lottery in firestore
      *
      * @param lottery the lottery we want to save
+     * @param initialStatus the initial status of the lottery
+     * @param awaitingResponses the number of responses waiting to be processed
      */
 
     /**
      * creates a lottery or updates its editable settings before closing
      */
-    fun saveLottery(lottery: Lottery) = run {
+    fun saveLottery(
+        lottery: Lottery,
+        initialStatus: String = "Open",
+        awaitingResponses: Int = 0
+    ) = run {
         if (lottery.lotteryId.isBlank()) {
             lottery.lotteryId = lotteriesRef.document().id
         }
@@ -121,7 +124,10 @@ class LotteryRepository {
                     "A selected campsite no longer exists"
                 }
 
-                check(campsite.getString("ownerId") == lottery.ownerId) {
+                val addedByRequest = existing.exists() &&
+                        (existing.get("campsiteIds") as? List<*>)?.contains(id) == true
+
+                check(campsite.getString("ownerId") == lottery.ownerId || addedByRequest) {
                     "A selected campsite belongs to another owner"
                 }
             }
@@ -168,7 +174,8 @@ class LotteryRepository {
                 transaction.set(
                     reference,
                     fields + mapOf(
-                        "status" to "Open",
+                        "status" to initialStatus,
+                        "awaitingResponses" to awaitingResponses.toLong(),
                         "drawCompleted" to false,
                         "drawnAt" to 0L,
                         "winnerIds" to emptyList<String>(),

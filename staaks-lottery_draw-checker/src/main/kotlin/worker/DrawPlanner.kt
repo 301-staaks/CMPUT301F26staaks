@@ -88,6 +88,9 @@ class DrawPlanner {
             message = "INITIAL DRAW SAVED WITH ${winners.size} WINNERS"
         )
     }
+    // AI assistance: OpenAI, ChatGPT, 2026-11-17.
+    // Prompt: "how can i write a kotlin function to pick replacement winners for a lottery when someone declines or their invitation expires, explain how to count the spots that actually opened up, how to keep accepted and pending invitations, and how to exclude entrants who were already selected, show me a small example where one winner declines and two people are still on the waitlist, then explain how to avoid filling the same spot twice if the checker runs again"
+    // Used for guidance on counting open spots, checking entrant eligibility, and avoiding duplicate replacements when the checker runs again.
 
     // fills spots that became available after the first draw
     fun replacements(

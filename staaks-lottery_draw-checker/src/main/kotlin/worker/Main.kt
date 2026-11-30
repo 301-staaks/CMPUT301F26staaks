@@ -7,6 +7,12 @@ import com.google.firebase.cloud.FirestoreClient
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
+/*
+ * “Guidance on building a kotlin worker that checks Firestore every minute
+ * for lotteries ready to draw” prompt. ChatGPT, model GPT-5.6, OpenAI,
+ * 17 July 2026, https://chatgpt.com/c/6b0d946a-08c4-83e8-a32c-5788063ac387.
+ */
+
 fun main() {
     val options = FirebaseOptions.builder()
         .setCredentials(GoogleCredentials.getApplicationDefault())

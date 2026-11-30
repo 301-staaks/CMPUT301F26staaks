@@ -22,6 +22,7 @@ import com.example.staaks_campsite_app.data.notifiableEntrants
 import com.example.staaks_campsite_app.data.getDeviceId
 import com.example.staaks_campsite_app.data.model.admin_campsite
 import com.example.staaks_campsite_app.data.model.owner_campsite
+import android.net.Uri
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -34,9 +35,6 @@ fun CampsiteApp() {
     val campsiteRepository = remember { CampsiteRepository() }
     val lotteryRepository = remember { LotteryRepository() }
 
-
-
-
     val context = LocalContext.current
     val currentUserId = remember(context) { getDeviceId(context) }
     LaunchedEffect(currentUserId) { android.util.Log.d("MyUserId", currentUserId) }
@@ -46,8 +44,6 @@ fun CampsiteApp() {
             campsiteRepository.close()
         }
     }
-
-
     NavHost(navController = navController, startDestination = "start") {
         //Remember to pass needed variables to screens
         composable("start") { StartScreen(navController) }
@@ -91,11 +87,11 @@ fun CampsiteApp() {
                 entrantId = currentUserId
             )
         }
-        composable("entree_review_new") { backStackEntry ->
+        composable("entree_review_new/{campsiteId}") { backStackEntry ->
             val id = backStackEntry.arguments?.getString("campsiteId")
             EntreeReviewNew(
                 navController = navController,
-                campsiteId = id ?: "",
+                campsiteId = id ?: ""
             )
         }
         composable("profile_screen") { ProfileScreen(navController) }

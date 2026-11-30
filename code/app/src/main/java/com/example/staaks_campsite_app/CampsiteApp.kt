@@ -335,7 +335,6 @@ fun CampsiteApp() {
                 }
             }
         }
-        composable("owner_lotteries_past") { OwnerPastLotteries(navController) }
         // owner Send Notification form (US 02.10.01). lotteryId is optional, so
         // navigate("owner_lottery_notification") still opens it with no lottery picked
         composable(

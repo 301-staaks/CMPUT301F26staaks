@@ -35,6 +35,7 @@ data class Campsite(
     var rating: Double = 0.0,
     var ratingCount: Int = 0,
     var booked: MutableList<String> = mutableListOf(),
+    var tags: MutableList<String> = mutableListOf()
 ) {
     fun addImage(image: String) {
         this.images.plusAssign(image)

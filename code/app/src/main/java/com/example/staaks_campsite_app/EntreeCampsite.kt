@@ -89,6 +89,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlin.math.roundToInt
+import com.example.staaks_campsite_app.CampsiteTagBadges
+import com.example.staaks_campsite_app.data.model.CampsiteTag
 
 
 class CampsiteViewModel(
@@ -196,6 +198,7 @@ fun EntreeCampsite(
 
     val address = campsite.address
     val coords = campsite.coords
+    val tags = remember(campsite.tags) { campsite.tags.mapNotNull { name -> runCatching { CampsiteTag.valueOf(name) }.getOrNull() }.distinct() }
 
     val scrollState = rememberScrollState()
 
@@ -289,6 +292,29 @@ fun EntreeCampsite(
                         fontSize = 14.sp
                     )
                 }
+            }
+
+            // shows tags if there are any
+            if (tags.isNotEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .background(color = Color(0xFFF1F8E9), shape = RoundedCornerShape(8.dp))
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Features & Amenities",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF1B5E20)
+                        )
+                        CampsiteTagBadges(tags = tags)
+                    }
+                }
+            } else {
+                Text("Not tags available.")
             }
 
             Box(

@@ -105,6 +105,17 @@ class CampsiteRepository(
                     }
                 }
 
+                val tags = mutableListOf<String>()
+                val savedTags = document.get("tags")
+
+                if (savedTags is List<*>) {
+                    for (tag in savedTags) {
+                        if (tag is String) {
+                            tags.add(tag)
+                        }
+                    }
+                }
+
                 val campsite = Campsite(
                     id = document.id,
                     ownerId = ownerId,
@@ -120,7 +131,8 @@ class CampsiteRepository(
                     rules = document.getString("rules") ?: "",
                     rating = document.getDouble("rating") ?: 0.0,
                     ratingCount = document.getLong("ratingCount")?.toInt() ?: 0,
-                    booked = booked
+                    booked = booked,
+                    tags = tags
                 )
 
                 _campsites.add(campsite)

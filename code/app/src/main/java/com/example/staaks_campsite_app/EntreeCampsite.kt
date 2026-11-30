@@ -115,8 +115,6 @@ fun EntreeCampsite(
     previewMode: Boolean = false
 ) {
 
-    val scrollState = rememberScrollState()
-
     // this whole new block is for when an entrant is seeing the campsite and the admin deletes it
     // it changes to This campsite is no longer available
     // keeps one repository while this campsite screen is open

@@ -49,6 +49,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import com.example.staaks_campsite_app.data.ImageEncoding
 import com.example.staaks_campsite_app.data.ImageStore
 import com.example.staaks_campsite_app.data.NotificationPreferences
+import com.example.staaks_campsite_app.session.SessionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -69,7 +70,6 @@ fun ProfileScreen(navController: NavController) {
     val userRepo = remember { UserRepository() }
     val users = userRepo.users
     val currentUser = users.find { it.id == currentUserId }
-
 
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -128,10 +128,12 @@ fun ProfileScreen(navController: NavController) {
             }
 
             // also deletes the old photo
-            ImageStore.setProfileImage(currentUserId, imageData) { saved ->
+            ImageStore.setProfileImage(currentUserId, imageData) { newId ->
                 photoUploading = false
-                if (!saved) {
+                if (newId == null) {
                     photoError = "Couldn't save your photo. Try again."
+                } else {
+                    SessionManager.updateProfileImage(newId)
                 }
             }
         }

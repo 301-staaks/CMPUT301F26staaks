@@ -97,11 +97,6 @@ fun NotificationInbox(
             .fillMaxSize()
             .padding(12.dp)
     ) {
-        if (isDebugBuild) {
-            // TODO remove once lotteries and reservations send real notifications
-            NotificationTestPanel(currentUserId = entrantId)
-            Spacer(modifier = Modifier.height(8.dp))
-        }
 
         val current = result
 
@@ -128,6 +123,11 @@ fun NotificationInbox(
                                 }
                                 if (opensDetail(notification)) {
                                     opened = notification
+                                } else if (
+                                    notification.type == NotificationType.WIN &&
+                                    notification.lotteryId.isBlank()
+                                ) {
+                                    // no lottery to open; navigating to "lottery_win/" would crash
                                 } else {
                                     onOpenNotification(notification)
                                 }

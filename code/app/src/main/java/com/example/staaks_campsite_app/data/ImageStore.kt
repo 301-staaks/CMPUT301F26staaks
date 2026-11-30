@@ -150,7 +150,7 @@ object ImageStore {
     fun setProfileImage(
         userId: String,
         imageData: String,
-        onComplete: (Boolean) -> Unit = {}
+        onComplete: (String?) -> Unit = {}
     ) {
         val db = Firebase.firestore
         val userReference = db.collection("users").document(userId)
@@ -182,7 +182,7 @@ object ImageStore {
             if (task.isSuccessful) {
                 forget(task.result ?: "")
             }
-            onComplete(task.isSuccessful)
+            onComplete(if (task.isSuccessful) newImageId else null)
         }
     }
 

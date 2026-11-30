@@ -165,10 +165,20 @@ class LotteryWinScreenTest {
         rule.onNodeWithText("Arrival: 2030-07-10   Departure: -").assertIsDisplayed()
     }
 
+    // an empty date list now means "the whole booking period" (winAvailableDates),
+    // so "no available dates" needs every offered day to be booked
     @Test
     fun campsiteWithNoAvailableDatesShowsAMessage() {
-        showPage(campsiteDocs = arrayOf(campsiteDoc("c1", "Lake View", dates = emptyList())))
+        showPage(campsiteDocs = arrayOf(campsiteDoc("c1", "Lake View", booked = july)))
         rule.onNodeWithText("This campsite has no available dates.").assertIsDisplayed()
+    }
+
+    @Test
+    fun campsiteWithNoDateListOffersTheWholeBookingPeriod() {
+        showPage(campsiteDocs = arrayOf(campsiteDoc("c1", "Lake View", dates = emptyList())))
+        rule.onNodeWithText("This campsite has no available dates.").assertDoesNotExist()
+        tapDay("20")
+        rule.onNodeWithText("Arrival: 2030-07-20   Departure: -").assertIsDisplayed()
     }
 
     // ---------- US 01.04.02 ----------

@@ -5,7 +5,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 object SessionManager {
-    private val _state = MutableStateFlow<SessionState?>(null)
-    val state: StateFlow<SessionState?> = _state
-    fun onLogin(uid: String, type: UserType) { _state.value = SessionState(uid, type, "admin") }
+    private var _state = MutableStateFlow<SessionState?>(null)
+    var state: StateFlow<SessionState?> = _state
+    fun onLogin(
+        uid: String,
+        type: UserType,
+        profileImageId: String
+    ) {
+        _state.value = SessionState(uid, type, "admin", profileImageId)
+    }
+
+    fun updateProfileImage(imageId: String) {
+        _state.value = _state.value?.copy(profileImageId = imageId)
+    }
 }

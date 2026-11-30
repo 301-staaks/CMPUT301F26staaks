@@ -20,18 +20,27 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
@@ -59,11 +68,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.text.style.TextOverflow
 import com.example.staaks_campsite_app.data.LotteryRepository
 import com.example.staaks_campsite_app.EntrantLotteryJoin
 import com.example.staaks_campsite_app.PinMap
 import com.example.staaks_campsite_app.StoredImage
+import com.example.staaks_campsite_app.UserProfileImagePreview
 import com.example.staaks_campsite_app.data.ConversationRepository
 import com.example.staaks_campsite_app.data.ReviewRepository
 import com.example.staaks_campsite_app.data.UserRepository
@@ -76,6 +88,7 @@ import com.google.android.gms.maps.model.LatLng
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
+import kotlin.math.roundToInt
 
 
 class CampsiteViewModel(
@@ -355,70 +368,123 @@ fun EntreeCampsite(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Button(
-                onClick = { reviewScreen = false },
-                shape = RectangleShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF009E60),
-                    contentColor = Color.White
-                )
-            ) { Text("Back") }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
+                    onClick = {
+                        reviewScreen = false
+                    },
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = Color(0xFF009E60),
+                        contentColor = Color.White
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBackIosNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = campsite?.name ?: "",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "${reviews.size} review${if (reviews.size == 1) "" else "s"}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
 
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(
-                    items = reviews,
-                    key = { review -> review.id }
-                ) { review ->
-
-
-                    val username = users.find { it.id == review.userId }?.name ?: ""
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(color = Color(0xFFD8FAD0))
-                            .border(width = 2.dp, color = Color.Gray)
-                    ) {
-                        Row() {
-
-
-                            Text(
-                                modifier = Modifier
-                                    .padding(16.dp),
-                                text = campsite?.name ?: "",
-                                fontSize = 30.sp
-                            )
-
-                            repeat(maxOf(0, review.rating.toInt())) {
-                                Text(
-                                    modifier = Modifier.padding(top = 16.dp),
-                                    text = "⭐",
-                                    fontSize = 20.sp
-                                )
-                            }
-                        }
-
-                        Text(
-                            modifier = Modifier
-                                .padding(16.dp),
-                            text = username,
-                            fontSize = 20.sp
+            if (reviews.isEmpty()) {
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text("No reviews yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(bottom = 16.dp)
+                ) {
+                    items(items = reviews, key = { it.id }) { review ->
+                        EntrantReviewCard(
+                            reviewerName = users.find { it.id == review.userId }?.name ?: "",
+                            rating = review.rating.toInt(),
+                            comment = review.comment,
+                            profileImageId = users.find { it.id == review.userId }?.profileImageId ?: ""
                         )
-
-                        Text(
-                            modifier = Modifier
-                                .padding(16.dp),
-                            text = review.comment,
-                            fontSize = 15.sp
-                        )
-
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun EntrantReviewCard(
+    reviewerName: String,
+    profileImageId: String,
+    rating: Int,
+    comment: String,
+) {
+    val stars = when {
+        rating < 0 -> 0
+        rating > 5 -> 5
+        else -> rating
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White,
+            contentColor = Color(0xFF202124)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                repeat(5) { index ->
+                    Icon(
+                        imageVector = Icons.Filled.Star,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = if (index < stars) {
+                            Color(0xFFFFB400)
+                        } else {
+                            Color(0xFFD6D6D6)
+                        }
+                    )
+                }
+
+                Text(
+                    text = "$stars/5",
+                    modifier = Modifier.padding(start = 4.dp),
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                UserProfileImagePreview(36.dp, profileImageId)
+                Text(reviewerName, style = MaterialTheme.typography.titleSmall)
+            }
+
+            Text(comment, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

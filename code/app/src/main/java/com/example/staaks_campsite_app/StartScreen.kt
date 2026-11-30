@@ -67,7 +67,7 @@ fun StartScreen(navController: NavController) {
                         UserType.OWNER -> "owner_main"
                         UserType.ADMIN -> "admin_main"
                     }
-                    SessionManager.onLogin(getDeviceId(context), user.type)
+                    SessionManager.onLogin(getDeviceId(context), user.type, user.profileImageId)
                     navController.navigate(route) {
                         popUpTo("start") { inclusive = true }
                     }

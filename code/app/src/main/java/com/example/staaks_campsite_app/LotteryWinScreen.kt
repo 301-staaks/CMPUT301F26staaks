@@ -34,6 +34,8 @@ import androidx.navigation.NavController
 import com.example.staaks_campsite_app.data.CampsiteRepository
 import com.example.staaks_campsite_app.data.LotteryRepository
 import com.example.staaks_campsite_app.data.getDeviceId
+import com.example.staaks_campsite_app.data.todayDate
+import com.example.staaks_campsite_app.data.winAvailableDates
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -126,14 +128,23 @@ fun LotteryWinScreen(
 
                     val selectedCampsite = selectedId?.let { campsiteRepository.getCampsiteById(it) }
                     if (selectedCampsite != null) {
-                        val availableDates = selectedCampsite.date
-                            .filter { it !in selectedCampsite.booked && lottery.isDateInBookingPeriod(it) }
-                            .toSet()
+                        // campsites made in the app have no date list, so the booking
+                        // period is used when the list is empty (see winAvailableDates)
+                        val availableDates = winAvailableDates(
+                            campsiteDates = selectedCampsite.date,
+                            booked = selectedCampsite.booked,
+                            bookingStart = lottery.bookingStartDate,
+                            bookingEnd = lottery.bookingEndDate,
+                            today = todayDate()
+                        )
                         if (availableDates.isEmpty()) {
                             Text("This campsite has no available dates.")
                         } else {
                             SelectableCalendar(
                                 availableDates = availableDates,
+                                bookedDates = selectedCampsite.booked
+                                    .filter { lottery.isDateInBookingPeriod(it) }
+                                    .toSet(),
                                 arrival = arrival,
                                 departure = departure,
                                 onDateClick = { date ->

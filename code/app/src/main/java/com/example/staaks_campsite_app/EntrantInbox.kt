@@ -123,6 +123,11 @@ fun NotificationInbox(
                                 }
                                 if (opensDetail(notification)) {
                                     opened = notification
+                                } else if (
+                                    notification.type == NotificationType.WIN &&
+                                    notification.lotteryId.isBlank()
+                                ) {
+                                    // no lottery to open; navigating to "lottery_win/" would crash
                                 } else {
                                     onOpenNotification(notification)
                                 }

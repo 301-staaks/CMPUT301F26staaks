@@ -3,11 +3,11 @@
   <component name="deploymentTargetSelector">
     <selectionStates>
       <SelectionState runConfigName="app">
-        <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-11-30T04:15:08.029651Z">
+        <option name="selectionMode" value="DIALOG" />
+        <DropdownSelection timestamp="2026-11-30T01:16:48.072059Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=/Users/teaguebotterman/.android/avd/ENTRANT_DEMO.avd" />
+              <DeviceId pluginId="LocalEmulator" identifier="path=/Users/teaguebotterman/.android/avd/Medium_Phone_3.avd" />
             </handle>
           </Target>
         </DropdownSelection>
@@ -20,12 +20,12 @@
             </Target>
             <Target type="DEFAULT_BOOT">
               <handle>
-                <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\artur\.android\avd\Pixel_9.avd" />
+                <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\artur\.android\avd\Medium_Phone_2.avd" />
               </handle>
             </Target>
             <Target type="DEFAULT_BOOT">
               <handle>
-                <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\artur\.android\avd\Medium_Phone_2.avd" />
+                <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\artur\.android\avd\Pixel_9.avd" />
               </handle>
             </Target>
           </targets>

@@ -109,6 +109,12 @@ class CampsiteRepositoryTest {
             every { docSnap.getString("description") } returns campsite.description
             every { docSnap.getDouble("rating") } returns campsite.rating
             every { docSnap.getString("ownerId") } returns campsite.ownerId
+            // fields the repository started reading after this test was written
+            every { docSnap.getString("address") } returns campsite.address
+            every { docSnap.getGeoPoint("coords") } returns campsite.coords
+            every { docSnap.getString("rules") } returns campsite.rules
+            every { docSnap.getLong("ratingCount") } returns campsite.ratingCount.toLong()
+            every { docSnap.get("booked") } returns campsite.booked
             docSnap
         }
         every { querySnapshot.documents } returns docSnapshots
@@ -158,7 +164,16 @@ class CampsiteRepositoryTest {
 
 
         // testing update
-        val updated = Campsite(campsite1.id, ownerId, "Updated Campsite", campsite1.location, campsite1.capacity, price = campsite1.price, date = campsite1.date)
+        // named args: Campsite now has address/coords before capacity, so positional args no longer line up
+        val updated = Campsite(
+            id = campsite1.id,
+            ownerId = ownerId,
+            name = "Updated Campsite",
+            location = campsite1.location,
+            capacity = campsite1.capacity,
+            price = campsite1.price,
+            date = campsite1.date
+        )
         campsiteRepository.addOrUpdateCampsite(updated)
         assertEquals(2, campsiteRepository.count())
         assertEquals("Updated Campsite", campsiteRepository.campsites.find { it.id == "123" }?.name)

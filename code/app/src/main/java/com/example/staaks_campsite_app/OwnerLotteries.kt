@@ -149,14 +149,6 @@ fun OwnerLotteries(
                     ) {
                         Text("+ Create Lottery")
                     }
-
-                    Button(
-                        modifier = Modifier.weight(1f),
-                        onClick = { navController.navigate("owner_lotteries_past") },
-                        colors = buttonColors
-                    ) {
-                        Text("Past Lotteries")
-                    }
                 }
             }
 

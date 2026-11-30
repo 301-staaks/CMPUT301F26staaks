@@ -64,6 +64,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.example.staaks_campsite_app.session.SessionManager
 import com.google.firebase.firestore.GeoPoint
+import com.example.staaks_campsite_app.CampsiteFilterSection
+import com.example.staaks_campsite_app.data.model.CampsiteTag
 
 
 /**
@@ -100,6 +102,12 @@ fun OwnerCampsiteEdit(
     var price by remember(existing?.id) { mutableStateOf(existing?.price?.toString() ?: "") }
     var description by remember(existing?.id) { mutableStateOf(existing?.description ?: "") }
     var rules by remember(existing?.id) { mutableStateOf(existing?.rules ?: "") }
+    var selectedTags by remember(existing?.id) { mutableStateOf(existing?.tags
+            ?.mapNotNull { name -> runCatching { CampsiteTag.valueOf(name) }.getOrNull() }
+            ?.toSet()
+            ?: emptySet()
+        )
+    }
 
     // photos already saved on the campsite. old "https://" links are dropped since they can't load
     val savedImageIds = remember(existing?.id) {
@@ -212,6 +220,20 @@ fun OwnerCampsiteEdit(
                 OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Description") }, minLines = 3, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = rules, onValueChange = { rules = it }, label = { Text("Rules") }, minLines = 3, modifier = Modifier.fillMaxWidth())
 
+                // Tags
+                Text("Tags", fontSize = 18.sp)
+                CampsiteFilterSection(
+                    availableTags = CampsiteTag.entries,
+                    selectedTags = selectedTags,
+                    onToggleTag = { tag ->
+                        selectedTags = if (tag in selectedTags) {
+                            selectedTags - tag
+                        } else {
+                            selectedTags + tag
+                        }
+                    }
+                )
+
                 // Photos
                 Text("Photos", fontSize = 18.sp)
 
@@ -268,6 +290,7 @@ fun OwnerCampsiteEdit(
                     enabled = !isProcessingPhotos,
                     onClick = {
                         val imageIds = (savedImageIds + newImages.map { it.imageId }).toMutableList()
+                        val tagNames = selectedTags.map { it.name }.toMutableList()
 
                         val campsiteToSave = if (existing != null) {
                             existing.copy(
@@ -279,7 +302,8 @@ fun OwnerCampsiteEdit(
                                 price = price.toDoubleOrNull() ?: 0.0,
                                 description = description,
                                 rules = rules,
-                                images = imageIds
+                                images = imageIds,
+                                tags = tagNames
                             )
                         } else {
                             Campsite(
@@ -292,7 +316,9 @@ fun OwnerCampsiteEdit(
                                 price = price.toDoubleOrNull() ?: 0.0,
                                 description = description,
                                 rules = rules,
-                                images = imageIds
+                                images = imageIds,
+                                tags = tagNames
+
                             )
                         }
 

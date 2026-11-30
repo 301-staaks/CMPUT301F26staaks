@@ -99,6 +99,7 @@ fun OwnerCampsiteEdit(
     var capacity by remember(existing?.id) { mutableStateOf(existing?.capacity?.toString() ?: "") }
     var price by remember(existing?.id) { mutableStateOf(existing?.price?.toString() ?: "") }
     var description by remember(existing?.id) { mutableStateOf(existing?.description ?: "") }
+    var rules by remember(existing?.id) { mutableStateOf(existing?.rules ?: "") }
 
     // photos already saved on the campsite. old "https://" links are dropped since they can't load
     val savedImageIds = remember(existing?.id) {
@@ -209,6 +210,7 @@ fun OwnerCampsiteEdit(
                 OutlinedTextField(value = capacity, onValueChange = { capacity = it }, label = { Text("Maximum Occupancy") }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = price, onValueChange = { price = it }, label = { Text("Price per Night") }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Description") }, minLines = 3, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = rules, onValueChange = { rules = it }, label = { Text("Rules") }, minLines = 3, modifier = Modifier.fillMaxWidth())
 
                 // Photos
                 Text("Photos", fontSize = 18.sp)
@@ -276,6 +278,7 @@ fun OwnerCampsiteEdit(
                                 capacity = capacity.toIntOrNull() ?: 0,
                                 price = price.toDoubleOrNull() ?: 0.0,
                                 description = description,
+                                rules = rules,
                                 images = imageIds
                             )
                         } else {
@@ -288,6 +291,7 @@ fun OwnerCampsiteEdit(
                                 capacity = capacity.toIntOrNull() ?: 0,
                                 price = price.toDoubleOrNull() ?: 0.0,
                                 description = description,
+                                rules = rules,
                                 images = imageIds
                             )
                         }

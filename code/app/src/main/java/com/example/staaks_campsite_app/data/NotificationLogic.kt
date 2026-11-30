@@ -15,6 +15,19 @@ import java.util.Locale
 fun confirmationMessage(campsiteName: String, startDate: String, endDate: String): String =
     "Your reservation at $campsiteName from $startDate to $endDate is confirmed."
 
+const val REJECTION_TITLE = "Reservation rejected"
+
+/** the text of a rejection notification, with the reason if the owner gave one (US 02.08.01) */
+fun rejectionMessage(
+    campsiteName: String,
+    startDate: String,
+    endDate: String,
+    reason: String
+): String {
+    val base = "Your reservation at $campsiteName from $startDate to $endDate was rejected by the owner."
+    return if (reason.isBlank()) base else "$base Reason: ${reason.trim()}"
+}
+
 const val CANCELLATION_TITLE = "Reservation cancelled"
 
 /** the text of a cancellation notification (US 01.07.02) */

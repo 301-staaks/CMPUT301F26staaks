@@ -55,6 +55,7 @@ fun CampsiteApp() {
             AdminMain(
                 navController = navController,
                 campsites = campsiteRepository.campsites,
+                campsiteRepository = campsiteRepository,
                 isLoading = campsiteRepository.isLoading,
                 loadError = campsiteRepository.loadError
             )
@@ -63,8 +64,7 @@ fun CampsiteApp() {
             EntrantMain(
                 navController = navController,
                 lotteryRepository = lotteryRepository,
-                currentUserId = currentUserId,
-                selectedTab = "Home"
+                currentUserId = currentUserId
             )
         }
 
@@ -169,6 +169,13 @@ fun CampsiteApp() {
                 ownerId = currentUserId,
                 existing = campsiteRepository.campsites.find { it.id == id },
             ) { campsiteRepository.addOrUpdateCampsite(it) }
+        }
+        composable("owner_campsite_calendar/{campsiteId}") { backStackEntry ->
+            OwnerCampsiteCalendar(
+                navController = navController,
+                campsiteId = backStackEntry.arguments?.getString("campsiteId") ?: "",
+                campsiteRepository = campsiteRepository
+            )
         }
         composable("owner_reservations") { OwnerReservationsScreen(navController) }
         composable("owner_reservations_active") { OwnerReservationsScreen(navController) }

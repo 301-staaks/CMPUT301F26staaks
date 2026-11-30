@@ -26,7 +26,11 @@ kotlin {
             kotlin.include(
                 "worker/**",
                 "com/example/staaks_campsite_app/data/LotteryDraw.kt",
-                "com/example/staaks_campsite_app/data/model/WaitlistEntry.kt"
+                "com/example/staaks_campsite_app/data/model/WaitlistEntry.kt",
+                // shared notification text and types, so the worker's notifications
+                // match the ones the app sends
+                "com/example/staaks_campsite_app/data/NotificationText.kt",
+                "com/example/staaks_campsite_app/data/model/NotificationType.kt"
             )
         }
     }

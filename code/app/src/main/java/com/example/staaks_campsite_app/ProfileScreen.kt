@@ -337,6 +337,10 @@ fun ProfileScreen(navController: NavController) {
                         .fillMaxWidth()
                         .clickable { navController.navigate("policy_guidelines_screen") }
                 )
+
+                // TEMPORARY: demo data buttons (debug builds only)
+                DemoDataPanel()
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()

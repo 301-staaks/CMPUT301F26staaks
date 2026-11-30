@@ -25,13 +25,16 @@ class Reservation(
     var endDate: String = "",
     var status: String = "Active",
     var campsiteName: String = "",
+    var lotteryId: String = "",
+    var cancelledAt: Long = 0L,
     var cancelledDate: String = ""
 ) {
     /**
-     * marks this reservation as canceled
+     * marks this reservation as canceled and records when
      */
     fun cancel() {
         status = "Cancelled"
+        cancelledAt = System.currentTimeMillis()
     }
 
     /**

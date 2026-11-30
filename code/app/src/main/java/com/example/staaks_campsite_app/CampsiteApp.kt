@@ -160,7 +160,8 @@ fun CampsiteApp() {
                 campsites = campsiteRepository.getCampsitesByOwner(currentUserId),
                 onEditCampsite = {
                     navController.navigate("owner_campsite_edit/${it.id}")
-                }
+                },
+                onDeleteCampsite = { campsiteRepository.deleteCampsite(it) }
             )
         }
         composable("owner_campsite_new") {

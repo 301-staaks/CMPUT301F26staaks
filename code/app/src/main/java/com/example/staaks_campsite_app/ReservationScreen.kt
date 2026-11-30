@@ -1,8 +1,8 @@
 package com.example.staaks_campsite_app
 
+import android.net.Uri
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,15 +20,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ImageNotSupported
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -49,8 +49,8 @@ import androidx.navigation.NavController
 import com.example.staaks_campsite_app.data.CampsiteRepository
 import com.example.staaks_campsite_app.data.ConversationRepository
 import com.example.staaks_campsite_app.data.LotteryRepository
-import com.example.staaks_campsite_app.data.ReservationRepository
 import com.example.staaks_campsite_app.data.Repositories
+import com.example.staaks_campsite_app.data.ReservationRepository
 import com.example.staaks_campsite_app.data.UserRepository
 import com.example.staaks_campsite_app.data.getDeviceId
 import com.example.staaks_campsite_app.data.model.Campsite
@@ -59,7 +59,6 @@ import com.example.staaks_campsite_app.data.model.Reservation
 import com.example.staaks_campsite_app.data.model.UserType
 import com.example.staaks_campsite_app.data.model.WaitlistEntry
 import com.example.staaks_campsite_app.session.SessionManager
-import com.google.firebase.firestore.FirebaseFirestore
 
 const val CANCEL_DEADLINE_DAYS = 3
 
@@ -107,7 +106,11 @@ fun ReservationScreen(
 
     val onMessage: (reservation: Reservation) -> Unit = { reservation ->
         if (userType == UserType.OWNER) {
-            ConversationRepository().createConversation(userId, reservation.entrantId, campsiteId = reservation.campsiteId) { id ->
+            ConversationRepository().createConversation(
+                userId,
+                reservation.entrantId,
+                campsiteId = reservation.campsiteId
+            ) { id ->
                 navController.navigate("owner_conversation/$id")
             }
         }
@@ -303,7 +306,26 @@ fun ReservationScreen(
 
         when (showScreen) {
             "active" -> activeReservationScreen(userType, filteredReservations, imageFor, onClicked, onMessage, onReservation)
-            "past" -> pastReservationScreen(userType, filteredReservations, imageFor, onClicked, onMessage, onReservation)
+
+            "past" -> pastReservationScreen(
+                userType = userType,
+                reservations = filteredReservations,
+                imageFor = imageFor,
+                onClicked = onClicked,
+                onMessage = onMessage,
+                onReservation = onReservation,
+                reviewActionFor = { reservation ->
+                    if (campsites.any { it.id == reservation.campsiteId }) {
+                        {
+                            val campsiteId = Uri.encode(reservation.campsiteId)
+                            navController.navigate("entree_review_new/$campsiteId")
+                        }
+                    } else {
+                        null
+                    }
+                }
+            )
+
             "cancelled" -> cancelledReservationScreen(userType, filteredReservations, imageFor, onClicked, onMessage, onReservation)
             "lotteries" -> lotteryScreen(
                 userType = userType,
@@ -374,7 +396,8 @@ fun pastReservationScreen(
     imageFor: (Reservation) -> String = { "" },
     onClicked: (reservation: Reservation) -> Unit = {},
     onMessage: (reservation: Reservation) -> Unit = {},
-    onReservation: (reservation: Reservation) -> Unit = {}
+    onReservation: (reservation: Reservation) -> Unit = {},
+    reviewActionFor: (Reservation) -> (() -> Unit)? = { null }
 ) {
     if (reservations.isEmpty()) {
         Box(
@@ -401,7 +424,8 @@ fun pastReservationScreen(
                 imageId = imageFor(reservation),
                 onMessage = { onMessage(reservation) },
                 onReservation = { onReservation(reservation) },
-                onClicked = { onClicked(reservation) }
+                onClicked = { onClicked(reservation) },
+                onWriteReview = reviewActionFor(reservation)
             )
         }
     }
@@ -455,16 +479,21 @@ fun reservationCard(
     imageId: String = "",
     onMessage: () -> Unit = {},
     onReservation: () -> Unit = {},
-    onClicked: () -> Unit = {}
+    onClicked: () -> Unit = {},
+    onWriteReview: (() -> Unit)? = null
 ) {
     val isActiveStatus = reservation.status.equals("Active", ignoreCase = true)
     val badgeContainerColor = if (isActiveStatus) Color(0xFFD8F3DC) else Color(0xFFE0E0E0)
     val badgeTextColor = if (isActiveStatus) Color(0xFF1B5E20) else Color(0xFF424242)
+
+    val isCancelled = reservation.status.equals("Cancelled", ignoreCase = true)
+    val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        .format(java.util.Date())
+    val isCompleted = !isCancelled && reservation.isPast(today)
+
     val statusLabel = when {
-        reservation.status.equals("Cancelled", ignoreCase = true) -> "Cancelled"
-        reservation.isPast(
-            java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-        ) -> "Completed"
+        isCancelled -> "Cancelled"
+        isCompleted -> "Completed"
         userType == UserType.ENTRANT -> "Confirmed"
         else -> reservation.status
     }
@@ -589,6 +618,11 @@ fun reservationCard(
 
                 Spacer(modifier = Modifier.height(2.dp))
 
+                if (userType == UserType.ENTRANT && isCompleted && onWriteReview != null) {
+                    Button(onClick = onWriteReview) {
+                        Text("Write Review")
+                    }
+                }
                 if (isActive) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),

@@ -39,7 +39,9 @@ class LotteryWorkerRepository(private val db: Firestore) {
         println("waitlist records: ${entries.size()}")
         println("Check complete - no documents were changed")
     }
-
+    // AI assistance: OpenAI, ChatGPT, 2026-11-17.
+    // Prompt: "how can I use a firestore transaction in kotlin to prevent two workers from running the same lottery draw at the same time? the worker should read the lottery inside the transaction, check that registration has closed and drawcompleted is false, then save the winners and set drawcompleted to true in the same transaction,show me a small example and explain what happens if firestore retries the transaction"
+    // used to understand Firestore retries and review the transaction logic in process().
     // runs the first draw or fills spots that became available
     fun process(lotteryId: String): String? {
         // keeps the same seed if firestore retries the transaction
@@ -294,6 +296,7 @@ class LotteryWorkerRepository(private val db: Firestore) {
         )
     }
 
+    // The following function was written with assistance from OpenAI, ChatGPT, "how can i write a readids function in kotlin that reads a field like winnerids from a firestore document and returns a set of unique string ids, i want it to return an empty set if the field is missing, null, or not a list and skip any values that are not strings, show me a simple implementation and explain each line", 2026-11-17.
     // Reads IDs from a Firestore field and keeps each string only once.
     private fun readIds(document: DocumentSnapshot, field: String): Set<String> {
         // document.get(field) reads the value stored under the given field name

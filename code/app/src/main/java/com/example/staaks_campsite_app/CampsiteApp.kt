@@ -205,8 +205,8 @@ fun CampsiteApp() {
                 lotteries = cards,
                 isLoading = lotteryRepository.lotteriesLoading,
                 loadError = lotteryRepository.lotteryError,
-                pendingLotteries = pending,                                              // NEW
-                onCancelPending = { id ->                                                // NEW
+                pendingLotteries = pending,
+                onCancelPending = { id ->
                     lotteryRequestRepository.cancelPendingLottery(id, currentUserId)
                 }
             )
@@ -313,8 +313,9 @@ fun CampsiteApp() {
         composable("owner_lottery_notification") { OwnerLotteryNotification(navController) }
         composable("owner_messages") { OwnerMessages(navController) }
         composable("owner_conversation") { OwnerConversation(navController) }
-        composable("owner_notifications") {
-            OwnerNotifications(
+        composable("owner_notifications") { OwnerNotifications(navController) }
+        composable("owner_lottery_request_notifications") {
+            OwnerLotteryRequestNotifications(
                 navController = navController,
                 ownerId = currentUserId,
                 ownerName = userRepository.users.find { it.id == currentUserId }?.name ?: "An owner",

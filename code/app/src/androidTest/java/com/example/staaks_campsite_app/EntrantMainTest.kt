@@ -107,7 +107,7 @@ class EntrantMainUiTest {
     fun searchWithNoMatchShowsNoCampsitesFound() {
         showHome()
         search("zzz")
-        rule.onNodeWithText("No campsites found").assertIsDisplayed()
+        rule.onNodeWithText("No campsites.").assertIsDisplayed()
     }
 
     // US 01.01.01

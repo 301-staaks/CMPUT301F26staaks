@@ -13,6 +13,7 @@ import com.example.staaks_campsite_app.data.winChoiceErrors
 import com.example.staaks_campsite_app.data.entrantLotteryStatus
 import com.example.staaks_campsite_app.data.inboxRoute
 import com.example.staaks_campsite_app.data.lotteryReservationId
+import com.example.staaks_campsite_app.data.lotteryWinRoute
 import com.example.staaks_campsite_app.data.opensDetail
 import com.example.staaks_campsite_app.data.notifiableEntrants
 import com.example.staaks_campsite_app.data.ownerNotificationErrors
@@ -53,9 +54,10 @@ class NotificationStoriesTest {
         assertEquals(ENTRANT_RESERVATIONS_ROUTE, inboxRoute(n))
     }
 
+    // wins open the Lottery Win page instead of a dialog (see winOpensTheLotteryWinPage)
     @Test
-    fun winConfirmationAndCancellationOpenTheDialog() {
-        assertTrue(opensDetail(Notification(type = NotificationType.WIN)))
+    fun confirmationAndCancellationOpenTheDialog() {
+        assertFalse(opensDetail(Notification(type = NotificationType.WIN)))
         assertTrue(opensDetail(Notification(type = NotificationType.CONFIRMATION)))
         assertTrue(opensDetail(Notification(type = NotificationType.CANCELLATION)))
         assertFalse(opensDetail(Notification(type = NotificationType.NOT_SELECTED)))
@@ -66,6 +68,12 @@ class NotificationStoriesTest {
     fun otherNotificationsOpenNothing() {
         assertNull(inboxRoute(Notification(type = NotificationType.OWNER)))
         assertNull(inboxRoute(Notification(type = NotificationType.WIN)))
+    }
+
+    @Test
+    fun winOpensTheLotteryWinPage() {
+        val n = Notification(type = NotificationType.WIN, lotteryId = "L1")
+        assertEquals(lotteryWinRoute("L1"), inboxRoute(n))
     }
 
     @Test

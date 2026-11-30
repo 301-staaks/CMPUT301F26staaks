@@ -112,7 +112,12 @@ fun ReservationScreen(
             }
         }
         else if (userType == UserType.ENTRANT) {
-            // TODO: navigate to entrant conversation
+            val campsite = campsites.find { it.id == reservation.campsiteId }
+            val ownerId = campsite?.ownerId ?: ""
+            ConversationRepository().createConversation(userId, ownerId, campsiteId = reservation.campsiteId) { id ->
+                navController.navigate("owner_conversation/$id")
+            }
+
         }
     }
 

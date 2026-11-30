@@ -97,11 +97,6 @@ fun NotificationInbox(
             .fillMaxSize()
             .padding(12.dp)
     ) {
-        if (isDebugBuild) {
-            // TODO remove once lotteries and reservations send real notifications
-            NotificationTestPanel(currentUserId = entrantId)
-            Spacer(modifier = Modifier.height(8.dp))
-        }
 
         val current = result
 

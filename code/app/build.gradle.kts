@@ -95,4 +95,10 @@ dependencies {
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation("com.google.maps.android:maps-compose:6.1.0")
     implementation("com.google.android.gms:play-services-maps:19.0.0")
+
+    val maplibreComposeVersion = "0.18.0" // Check Maven Central for the latest release
+    implementation("org.maplibre.compose:maplibre-compose:$maplibreComposeVersion")
+
+    // Required on Android: choose either vulkan or opengl
+    runtimeOnly("org.maplibre.compose:maplibre-compose-runtime-vulkan-android:$maplibreComposeVersion")
 }

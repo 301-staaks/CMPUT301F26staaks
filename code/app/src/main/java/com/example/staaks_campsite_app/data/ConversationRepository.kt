@@ -49,6 +49,7 @@ class ConversationRepository {
     fun createConversation(
         fromId: String,
         toId: String,
+        campsiteId: String = "",
         onResult: (conversationId: String) -> Unit = {}
     ) {
         conversationsRef
@@ -68,6 +69,7 @@ class ConversationRepository {
                 conversation.participantIds = listOf(fromId, toId)
                 conversation.conversationId = conversationsRef.document().id
                 conversation.messages = emptyList()
+                conversation.campsiteId = campsiteId
 
                 conversationsRef.document(conversation.conversationId).set(conversation).addOnSuccessListener { onResult(conversation.conversationId)}
             }
@@ -111,6 +113,7 @@ class ConversationRepository {
         val messages = db.collection("conversations").document(message.conversationId).collection("messages")
         message.messageId = messages.document().id
         messages.document(message.messageId).set(message)
+        conversationsRef.document(message.conversationId).update("lastMessageText", message.text)
     }
 
     fun getMessages(conversationId: String): Flow<List<Message>> = callbackFlow {

@@ -40,6 +40,10 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
+/*
+  AI assistance: Anthrobic, Claude, "show me each change (file, before and after) and wait for my
+  "yes" before applying it. Built me the Lottery Win page.", 2026-11-28
+ */
 /**
  * Lottery Win page. Only entrants who won the lottery can see its contents.
  *

@@ -315,7 +315,7 @@ fun EntreeCampsite(
                 )
             }
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Row(
                 modifier = Modifier
@@ -345,77 +345,77 @@ fun EntreeCampsite(
                 Text("Lottery joining is not available in preview mode.")
             }
         }
+    }
 
 
-        if (reviewScreen) {
-            Column(
+    if (reviewScreen) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Button(
+                onClick = { reviewScreen = false },
+                shape = RectangleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF009E60),
+                    contentColor = Color.White
+                )
+            ) { Text("Back") }
+
+            LazyColumn(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
+                    .fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Button(
-                    onClick = { reviewScreen = false },
-                    shape = RectangleShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF009E60),
-                        contentColor = Color.White
-                    )
-                ) { Text("Back") }
-
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(
-                        items = reviews,
-                        key = { review -> review.id }
-                    ) { review ->
+                items(
+                    items = reviews,
+                    key = { review -> review.id }
+                ) { review ->
 
 
-                        val username = users.find { it.id == review.userId }?.name ?: ""
+                    val username = users.find { it.id == review.userId }?.name ?: ""
 
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(color = Color(0xFFD8FAD0))
-                                .border(width = 2.dp, color = Color.Gray)
-                        ) {
-                            Row() {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(color = Color(0xFFD8FAD0))
+                            .border(width = 2.dp, color = Color.Gray)
+                    ) {
+                        Row() {
 
 
+                            Text(
+                                modifier = Modifier
+                                    .padding(16.dp),
+                                text = campsite?.name ?: "",
+                                fontSize = 30.sp
+                            )
+
+                            repeat(maxOf(0, review.rating.toInt())) {
                                 Text(
-                                    modifier = Modifier
-                                        .padding(16.dp),
-                                    text = campsite?.name ?: "",
-                                    fontSize = 30.sp
+                                    modifier = Modifier.padding(top = 16.dp),
+                                    text = "⭐",
+                                    fontSize = 20.sp
                                 )
-
-                                repeat(maxOf(0, review.rating.toInt())) {
-                                    Text(
-                                        modifier = Modifier.padding(top = 16.dp),
-                                        text = "⭐",
-                                        fontSize = 20.sp
-                                    )
-                                }
                             }
-
-                            Text(
-                                modifier = Modifier
-                                    .padding(16.dp),
-                                text = username,
-                                fontSize = 20.sp
-                            )
-
-                            Text(
-                                modifier = Modifier
-                                    .padding(16.dp),
-                                text = review.comment,
-                                fontSize = 15.sp
-                            )
-
                         }
+
+                        Text(
+                            modifier = Modifier
+                                .padding(16.dp),
+                            text = username,
+                            fontSize = 20.sp
+                        )
+
+                        Text(
+                            modifier = Modifier
+                                .padding(16.dp),
+                            text = review.comment,
+                            fontSize = 15.sp
+                        )
+
                     }
                 }
             }

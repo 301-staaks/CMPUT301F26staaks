@@ -1,32 +1,30 @@
 package com.example.staaks_campsite_app
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.ConfirmationNumber
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Textsms
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -43,6 +41,9 @@ import com.example.staaks_campsite_app.data.groupIntoSends
 import com.example.staaks_campsite_app.data.logName
 import com.example.staaks_campsite_app.data.recipientSummary
 
+// The following function is from Anthropic, Claude, "How do I handle lottery requests for campsites
+// from other owners using the notification system? [attached code: Notification.kt, NotificationLog.kt
+// NotificationLogic.kt, and NotificationRepository.kt](US 02.04.08)", 2026-11-29
 
 /**
  * The owner's notifications screen.
@@ -51,26 +52,65 @@ import com.example.staaks_campsite_app.data.recipientSummary
  * owner sent, newest first (US 02.10.02). Tapping one shows the full message and
  * every recipient.
  *
- * @param navController controls navigation to other screens.
+ * @param navController controls navigation to other screens
+ * @param ownerId the id of the owner whose inbox this is
+ * @param ownerName this owner's name, shown to other owners in the notifications they receive
+ * @param lotteryRepository where the lotteries the requests are about are loaded
+ * @param lotteryRequestRepository where requests are loaded and answered
  */
 @Composable
-fun OwnerNotifications(navController: NavController) {
+fun OwnerNotifications(
+    navController: NavController,
+    ownerId: String,
+    ownerName: String,
+    lotteryRepository: LotteryRepository,
+    lotteryRequestRepository: LotteryRequestRepository
+) {
+    val received by remember(ownerId) {
+        Repositories.notifications.observeReceived(ownerId)
+    }.collectAsState(initial = null)
 
-    val session by SessionManager.state.collectAsState()
+    // the result of the last answer, and whether an answer is being saved right now
+    var message by remember { mutableStateOf<String?>(null) }
+    var messageIsError by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+
+    fun report(ok: Boolean, text: String) {
+        busy = false
+        messageIsError = !ok
+        message = text
+    }
 
     Scaffold(
-        topBar = { UiTopRow(navController = navController, title = "Notifications", homeRoute = "owner_main") },
+        topBar = {
+            UiTopRow(
+                navController = navController,
+                title = "Notifications",
+                homeRoute = "owner_main"
+            )
+        },
         bottomBar = { UiBottomRow(navController = navController, tabs = ownerTabs) }
     ) { innerPadding ->
-        Box(
+        val result = received
+        val notifications: List<Notification> = result?.getOrNull()?.let { inboxNotifications(it) }
+            ?: emptyList()
+
+        LazyColumn(
             modifier = Modifier
+                .fillMaxSize()
                 .padding(innerPadding)
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            /*
-            -------------------------------------------------------------------------------------------------------------------------------------
-            Main Content of Page
-            -------------------------------------------------------------------------------------------------------------------------------------
-             */
+            message?.let { text ->
+                item {
+                    Text(
+                        text = text,
+                        color = if (messageIsError) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
 
             val context = LocalContext.current
             val ownerId = remember(context) { getDeviceId(context) }

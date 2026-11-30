@@ -26,6 +26,17 @@ import com.example.staaks_campsite_app.data.LotteryRepository
 import com.example.staaks_campsite_app.data.model.Lottery
 
 // US 01.01.06 As an entrant, I want to join an active lottery from the campsite details screen.
+
+
+/**
+ * Handles entrants being able to join and leave a lottery from the campsite details page of a campsite
+ * that is actively part of a lottery. If the campsite isn't part of any active lottery, this
+ * segment won't show up on the details screen
+ *
+ * @param campsiteId the id of the campsite
+ * @param lotteryRepository the repository of lotteries
+ * @param entrantId the id of the entrant
+ */
 @Composable
 fun EntrantLotteryJoin (
     campsiteId: String,
@@ -150,6 +161,12 @@ fun EntrantLotteryJoin (
 }
 
 
+/**
+ * Pop up dialog box for confirmation that entrant wants to leave a lottery
+ *
+ * @param onConfirm called when the user confirms they want to leave
+ * @param onDismiss called when the user cancels leaving
+ */
 @Composable
 fun LeaveLotteryDialog(
     onConfirm: () -> Unit,
@@ -170,7 +187,9 @@ fun LeaveLotteryDialog(
     )
 }
 
-
+/**
+ * Finds the lottery that the campsite is a part of to show on the campsite details page
+ */
 private fun findLotteryToShow(lotteries: List<Lottery>, today: String): Lottery? {
     val openLotteries = lotteries.filter { it.status == "Open" }
 

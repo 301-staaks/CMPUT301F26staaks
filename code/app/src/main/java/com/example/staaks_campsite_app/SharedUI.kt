@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.staaks_campsite_app.data.UserRepository
 import com.example.staaks_campsite_app.session.SessionManager
 
 data class Tab(val route: String, val label: String, val icon: ImageVector)
@@ -158,7 +159,7 @@ fun UiTopRow(
                     contentAlignment = Alignment.CenterEnd
 
                 ) {
-                    UserProfileImagePreview(size = 40.dp, imageId="")
+                    UserProfileImagePreview(size = 40.dp, imageId=session?.profileImageId ?: "")
                 }
             }
             if (changeViewVisible) {

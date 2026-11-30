@@ -135,6 +135,7 @@ fun OwnerConversation(
     val conversation = viewModel.getConversation()
 
     val otherUserId = conversation?.participantIds?.find { it != session?.userId }
+    val otherUser = viewModel.getUser(otherUserId ?: "")
 
     Scaffold(
         topBar = {
@@ -184,8 +185,11 @@ fun OwnerConversation(
                     )
                 }
 
-                Column(modifier = Modifier.align(Alignment.Center).padding(4.dp)) {
-                    UserProfileImagePreview(size = 70.dp, imageId = "")
+                Column(
+                    modifier = Modifier.align(Alignment.Center).padding(4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    UserProfileImagePreview(size = 70.dp, imageId = otherUser?.profileImageId ?: "" )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = viewModel.getUser(otherUserId ?: "")?.name ?: "",

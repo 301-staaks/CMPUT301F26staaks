@@ -5,26 +5,23 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,9 +33,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -170,72 +167,52 @@ fun UserRow(
     onDelete: () -> Unit
 ) {
 
-    Card(
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 5.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White,
-            contentColor = Color(0xFF202124)
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            .clickable { onClick() }
+            .padding(horizontal = 20.dp, vertical = 16.dp)
+
     ) {
-        Row(
+        UserProfileImagePreview(60.dp, user.profileImageId)
+
+        Spacer(modifier = Modifier.width(16.dp))
+
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onClick() }
-                .padding(horizontal = 12.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                .weight(1f)
+                .padding(start = 8.dp)
         ) {
-            UserProfileImagePreview(60.dp, user.profileImageId)
+            Text(
+                text = user.name,
+                fontSize = 15.sp,
+            )
 
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = user.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                val roleColor = when (user.type) {
-                    UserType.ADMIN -> Color(0xFF1B5E20)
-                    UserType.OWNER -> Color(0xFF81C784)
-                    UserType.ENTRANT -> Color(0xFFE6F4EC)
-                }
-                Surface(
-                    shape = CircleShape,
-                    color = roleColor,
-                    contentColor = if (user.type == UserType.ADMIN) {
-                        Color.White
-                    } else {
-                        Color(0xFF1B5E20)
-                    }
-                ) {
-                    Text(
-                        text = user.type.toString(),
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                }
+            Text(
+                text = user.type.toString(),
+                fontSize = 15.sp,
+            )
 
-                Text(
-                    text = "Email: ${user.email}",
-                    style = MaterialTheme.typography.bodySmall
-                )
+            Text(
+                text = "Email: ${user.email}",
+                fontSize = 15.sp,
+            )
 
-                Text(
-                    text = "Phone: ${user.phone}",
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-
-            DeleteButton(onDeleteClick = onDelete, enabled = canDelete)
+            Text(
+                text = "Phone: ${user.phone}",
+                fontSize = 15.sp,
+            )
         }
+
+
+
+        Spacer(modifier = Modifier.width(16.dp))
+
+        DeleteButton(onDeleteClick = onDelete, enabled = canDelete)
     }
 }
+
 @Composable
 fun CircularProfilePicture(
     size: Dp = 60.dp,

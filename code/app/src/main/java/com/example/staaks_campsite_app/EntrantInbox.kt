@@ -54,6 +54,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.RadioButton
 import com.google.android.gms.tasks.Tasks
 import com.example.staaks_campsite_app.data.model.NotificationType
+import com.example.staaks_campsite_app.ui.shared.PolicyGuidelinesDialog
 import com.example.staaks_campsite_app.ui.shared.rememberCsvDownloader
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.DocumentSnapshot
@@ -418,7 +419,7 @@ private fun NotificationDialog(notification: Notification, entrantId: String, on
     )
 
     if (showPolicy) {
-        PolicyGuidelinesPage(
+        PolicyGuidelinesDialog(
             campsiteRules = "",
             onConfirm = {
                 showPolicy = false

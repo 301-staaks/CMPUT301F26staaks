@@ -66,8 +66,8 @@ fun LotteryWinScreen(
     val reservationRepository = remember { ReservationRepository() }
     val alreadyReserved = lottery != null && reservationRepository.reservations.any {
         it.lotteryId == lottery.lotteryId &&
-            it.entrantId == entrantId &&
-            !it.status.equals("Cancelled", ignoreCase = true)
+                it.entrantId == entrantId &&
+                !it.status.equals("Cancelled", ignoreCase = true)
     }
     var agreed by remember { mutableStateOf(false) }
     var showRules by remember { mutableStateOf(false) }

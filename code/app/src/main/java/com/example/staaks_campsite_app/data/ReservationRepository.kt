@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateListOf
 import com.example.staaks_campsite_app.data.model.LotteryTime
 import com.example.staaks_campsite_app.data.model.NotificationType
 import com.example.staaks_campsite_app.data.model.Reservation
-import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import com.example.staaks_campsite_app.data.model.SYSTEM_SENDER
 import com.google.android.gms.tasks.Task

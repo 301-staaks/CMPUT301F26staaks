@@ -66,7 +66,7 @@ fun AllMessages(navController: NavController) {
 
 
     Scaffold(
-        topBar = { UiTopRow(navController = navController, title = "Users", homeRoute = "admin_main") },
+        topBar = { UiTopRow(navController = navController, title = "Messages", homeRoute = "admin_main") },
         bottomBar = { UiBottomRow(navController = navController, tabs = adminTabs)}
     ) {
             innerPadding ->

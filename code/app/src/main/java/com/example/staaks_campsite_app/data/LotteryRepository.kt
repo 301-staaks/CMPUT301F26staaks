@@ -346,7 +346,7 @@ class LotteryRepository {
 
             check(
                 entrant.exists() &&
-                        entrant.getString("type") == "ENTRANT"
+                        entrant.getString("type") != "OWNER"
             ) {
                 "An entrant profile is required"
             }

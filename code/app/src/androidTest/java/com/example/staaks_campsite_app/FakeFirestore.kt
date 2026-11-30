@@ -18,6 +18,9 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+/*
+ AI usage, Anthropic, Claude, "Generate me a test for the OwnerCalendarTest class with a fakeFirestore", 2026-11-28
+ */
 
 /** a recorded write: op is "set" or "update", path is like "campsites/c1" */
 data class FakeWrite(val op: String, val path: String, val data: Any?)

@@ -1,5 +1,6 @@
 package com.example.staaks_campsite_app.Entree
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -346,12 +347,25 @@ fun EntreeCampsite(
                     contentAlignment = Alignment.Center
                 ) { CircularProgressIndicator() }
             } else {
-                PinMap(
-                    position = LatLng(coords.latitude, coords.longitude),
-                    snippet = address,
-                    title = campsite.name,
-                    modifier = Modifier.width(300.dp).height(300.dp),
-                )
+                if (coords.latitude == 0.0 && coords.longitude == 0.0) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(width = 300.dp, height = 50.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.errorContainer)
+                            .padding(16.dp)
+                    ) {
+                        Text(text = "Exact location not available.")
+                    }
+                } else {
+                    PinMap(
+                        position = LatLng(coords.latitude, coords.longitude),
+                        snippet = address,
+                        title = campsite.name,
+                        modifier = Modifier.width(300.dp).height(300.dp),
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))

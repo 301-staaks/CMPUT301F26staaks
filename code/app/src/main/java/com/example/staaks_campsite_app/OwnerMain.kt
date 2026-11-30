@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Textsms
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -53,6 +54,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -114,10 +116,58 @@ val ownerTabs = listOf(
 fun OwnerMain(
     navController: NavController,
     campsites: List<Campsite>,
-    onEditCampsite: (Campsite) -> Unit
+    onEditCampsite: (Campsite) -> Unit,
+    onDeleteCampsite: (Campsite) -> Unit
 ) {
     val session by SessionManager.state.collectAsState()
     var expandedCampsite by remember { mutableStateOf(-1) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    var deleteError by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    if (showDeleteDialog) {
+
+        AlertDialog(
+            onDismissRequest = {
+                showDeleteDialog = false
+            },
+
+            title = {
+                Text("Delete campsite?")
+            },
+
+            text = {
+                Text(
+                    "This action cannot be undone."
+                )
+            },
+
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                    }
+                ) {
+                    Text("Cancel")
+                }
+            },
+
+            confirmButton = {
+                TextButton(
+
+                    onClick = {
+                        deleteError = null
+                        onDeleteCampsite(campsites[expandedCampsite])
+                        showDeleteDialog = false
+                    }
+                ) {
+                    Text("Delete")
+                }
+            }
+        )
+    }
 
     Scaffold(
         topBar = { UiTopRow(navController = navController, title = "Home", homeRoute = "owner_main") },
@@ -199,6 +249,7 @@ fun OwnerMain(
                             onPreviewCampsite = { navController.navigate("owner_campsite_preview/${campsite.id}") },
                             onEditCampsite = { onEditCampsite(campsite) },
                             onAddToLottery = { /* TODO: Add campsite to existing lottery */ },
+                            onDeleteCampsite = { showDeleteDialog = true },
                             onCalendar = { navController.navigate("owner_campsite_calendar/${campsite.id}") },
                         )
                     }
@@ -226,6 +277,7 @@ fun OwnerCampsiteCardActions(
     onPreviewCampsite: (Campsite) -> Unit,
     onEditCampsite: (Campsite) -> Unit,
     onAddToLottery: (Campsite) -> Unit,
+    onDeleteCampsite: (Campsite) -> Unit = {},
     onCalendar: (Campsite) -> Unit = {}
 ) {
     Row(
@@ -239,7 +291,7 @@ fun OwnerCampsiteCardActions(
         GenericButton(text="Edit",onClick = { onEditCampsite(campsite) })
         GenericButton(text="Calendar",onClick = { onCalendar(campsite) })
         Button(
-            onClick = { onAddToLottery(campsite) },
+            onClick = { onDeleteCampsite(campsite) },
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color.Red,
                 contentColor = Color.White
@@ -271,6 +323,7 @@ fun OwnerCampsiteCard(
     isExpanded: Boolean = false,
     onPreviewCampsite: (Campsite) -> Unit,
     onEditCampsite: (Campsite) -> Unit,
+    onDeleteCampsite: (Campsite) -> Unit = {},
     onAddToLottery: (Campsite) -> Unit,
     onCalendar: (Campsite) -> Unit = {}
 ) {
@@ -295,7 +348,7 @@ fun OwnerCampsiteCard(
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            CampsiteStatusIndicator(status = "Booked")
+            //CampsiteStatusIndicator(status = "Booked")
         }
         Row(
             modifier = Modifier.fillMaxWidth().padding(8.dp),
@@ -404,6 +457,7 @@ fun OwnerCampsiteCard(
                 campsite = campsite,
                 onPreviewCampsite = onPreviewCampsite,
                 onEditCampsite = onEditCampsite,
+                onDeleteCampsite = onDeleteCampsite,
                 onAddToLottery = onAddToLottery,
                 onCalendar = onCalendar
             )

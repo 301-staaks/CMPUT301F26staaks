@@ -147,6 +147,7 @@ fun OwnerMessages(navController: NavController) {
 
     var showNewConversationDialog by remember {mutableStateOf(false)}
 
+
     Scaffold(
         topBar = {
             UiTopRow(
@@ -240,9 +241,9 @@ fun OwnerMessages(navController: NavController) {
                             }
 
                             Column(modifier = Modifier.padding(12.dp)) {
-                                Text(otherUser?.name?: "User", fontSize = 18.sp)
+                                Text(otherUser?.name?: "User", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                 Text("Campsite: ${campsite?.name ?: "—"}")
-                                Text(conversation.lastMessageText, color = Color.Gray)
+                                Text(conversation.lastMessageText, color = Color.Gray, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
 

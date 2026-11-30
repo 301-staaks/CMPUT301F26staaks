@@ -23,6 +23,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/*
+ AI usage, Anthropic, Claude, "Generate me a test for the OwnerCalendarTest class with a fakeFirestore", 2026-11-28
+ */
 /**
  * UI tests for the owner's campsite calendar, run against a fake Firestore.
  *
